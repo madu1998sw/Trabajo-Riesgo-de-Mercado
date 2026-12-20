@@ -32,12 +32,32 @@ Media cero: la estimación con media impuesta igual a cero da prácticamente el 
 \end{itemize}
 Por factor aislado (Monte Carlo), el VaR sería de \dIsoB\eur\ por BBVA, \dIsoT\eur\ por Telefónica y \dIsoV\eur\ por la volatilidad implícita.
 
+\textbf{Fórmulas de clase.} Cada paso usa la fórmula vista en clase (A.~Cortés, 24/10, y temario). Solo hay dos adaptaciones, y las dos las impone el enunciado.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{p{2.9cm}p{7.2cm}p{4.7cm}}\toprule
+Paso & Fórmula & Referencia de clase\\\midrule
+Rendimientos & Simple $R=P_t/P_{t-1}-1$ (\texttt{=C10/C11-1}); volatilidad implícita en variación absoluta & Clase del 24/10 y enunciado\\
+Volatilidad y correlación & Desviación típica y correlación muestrales, \texttt{DESVEST} y \texttt{COEF.DE.CORREL} (equivale a $\Sigma_1$) & Clase del 24/10\\
+Horizonte & $\sigma_h=\sigma_1\sqrt{h}$, es decir, $\Sigma_{10}=10\,\Sigma_1$ & Clase del 24/10 (raíz del tiempo)\\
+Opción & Black-Scholes europea (\texttt{BSEuropeaStd}) y sus griegas & Hoja \textit{Opción} y \texttt{5.\,VaR aprox Delta-Gamma}\\
+Aproximación & $\Delta V\approx\Delta\,\Delta S+\tfrac{\Gamma}{2}\Delta S^2+\nu\,\Delta\sigma$ & Temario, pp.~45--49\\
+Percentil DGV & En clase (un factor), la cuadrática se evalúa en el rendimiento adverso $\pm z\sigma$. Con tres factores se generaliza integrando (ver abajo) & \texttt{5.\,VaR aprox Delta-Gamma}; el enunciado pide documentarlo\\
+Monte Carlo & $z$ normales correladas con Cholesky; $S=S_0(1+R)$ (\texttt{=K\$20*(1+G21*C\$7)}) & Clase del 24/10\\
+Paso del tiempo & La opción se revalúa con plazo $T-h$ & Clase del 24/10 ($h/252$); aquí $h=10/365$ por el enunciado (días naturales)\\
+VaR & \texttt{=-PERCENTIL.EXC(P\&G;1\%)} & Clase del 24/10\\
+Estrés & Recalibrar el modelo paramétrico con la ventana elegida & Temario, p.~80\\
+Correlación & La matriz alterada debe ser definida positiva & Temario, p.~81\\
+Escenario & Impacto en P\&G con revaluación completa & Temario, p.~79\\\bottomrule
+\end{tabular}
+\caption{Correspondencia entre cada cálculo del caso 2 y su fórmula de clase.}\end{table}
+
 \subsection{a) Medición del VaR 99\thinspace\% a 10 días}
 \textbf{Paramétrico delta-gamma-vega (DGV).} La P\&G aproximada a 10 días es:
 \[
-\Delta V \approx \underbrace{b_B r_B + b_T r_T + b_V\,\Delta\sigma}_{\text{delta y vega}} + \tfrac12\gamma\, r_B^2 + \Theta_{10},
+\Delta V \approx (b_B r_B + b_T r_T + b_V\,\Delta\sigma) + \tfrac12\gamma\, r_B^2 + \Theta_{10},
 \]
-con $b_B=(n_B+n_P\Delta)S_B$, $b_T=n_T S_T$, $b_V=n_P\,\nu$ y $\gamma=n_P\Gamma S_B^2$.
+donde el paréntesis recoge la parte de primer orden (delta y vega), con $b_B=(n_B+n_P\Delta)S_B$, $b_T=n_T S_T$, $b_V=n_P\,\nu$ y $\gamma=n_P\Gamma S_B^2$.
 
 \emph{Efecto temporal}: se trata como un término \emph{determinista} $\Theta_{10}=n_P[P(S_0,\sigma_0,T_1)-P(S_0,\sigma_0,T_0)]=\dCarry\eur$. Es la caída exacta de la prima por el paso de 10 días naturales; la versión lineal $\theta\cdot10/365$ daría \dThetaLin\eur. Las griegas se evalúan en $T_0$.
 
@@ -49,7 +69,7 @@ con $\beta_j=\Sigma_{jB}/\Sigma_{BB}$ y $s^2$ la varianza condicional de $b_T r_
 \[
 F(q)=P(\Delta V\le q)=\int \Phi\!\Big(\frac{q-\mu(r)}{s}\Big)\,\phi_{r_B}(r)\,dr .
 \]
-El VaR es $-q^\ast$ con $F(q^\ast)=1\thinspace\%$. La integral se calcula con una rejilla de 721 puntos y $q^\ast$ por bisección, todo con fórmulas en la hoja \textit{a\_Medicion}. Es el \emph{percentil exacto} de la aproximación DGV. Se contrasta con Cornish-Fisher sobre los momentos exactos de la forma cuadrática (asimetría \dSkew, curtosis en exceso \dKurt), que da \dVaRcf\eur, y con un Monte Carlo de $10^6$ escenarios sobre la propia cuadrática, que da \dVaRmcdgv\eur.
+El VaR es $-q_{1\%}$ con $F(q_{1\%})=1\thinspace\%$. La integral se calcula con una rejilla de 721 puntos y $q_{1\%}$ por bisección, todo con fórmulas en la hoja \textit{a\_Medicion}. Es el \emph{percentil exacto} de la aproximación DGV. Se contrasta con Cornish-Fisher sobre los momentos exactos de la forma cuadrática (asimetría \dSkew, curtosis en exceso \dKurt), que da \dVaRcf\eur, y con un Monte Carlo de $10^6$ escenarios sobre la propia cuadrática, que da \dVaRmcdgv\eur.
 
 \textbf{Monte Carlo con revaluación completa.} Se generan 20.000 vectores $z\sim N(0,I)$ con semilla fija, se correlacionan con la Cholesky de $\Sigma_{10}$ ($x=Lz$) y se fijan los factores al horizonte con deriva cero: $S_{10}=S_0(1+r)$, $\sigma_{10}=\sigma_0+\Delta\sigma$, de modo que $E(X_{10})=X_0$. Cada escenario revalúa la put con Black-Scholes con plazo $T_1$, y el VaR es $-\text{Percentil}_{1\%}$ de la P\&G.
 
@@ -87,7 +107,7 @@ Se sustituye $\rho_{BT}=\dRhoBT$ por 0,90 y se mantienen las volatilidades margi
 
 \textbf{Resultado.} Con la misma Cholesky recalculada y los mismos $z$ (números aleatorios comunes, para aislar el efecto):
 \begin{itemize}
-\item \textbf{VaR MC $=\bVaR$\eur} (\bVaRp), \textbf{+\bInc\eur\ (+\bIncp)} respecto al caso base. Con $10^6$ escenarios, \bVaRbig\eur; con DGV, \bVaRdgv\eur.
+\item \textbf{VaR MC = \bVaR\eur} (\bVaRp), \textbf{+\bInc\eur\ (+\bIncp)} respecto al caso base. Con $10^6$ escenarios, \bVaRbig\eur; con DGV, \bVaRdgv\eur.
 \item Al subir la correlación entre las dos acciones desaparece la diversificación entre la delta de Telefónica (sin cubrir) y la delta neta de BBVA: las pérdidas de ambas tienden a coincidir.
 \item Para la cartera sin put, el VaR subiría de \bAccBase\ a \bAccRho\eur\ (+\bAccInc). Con put el aumento relativo es mayor, porque la put reduce el riesgo propio de BBVA y la diversificación entre los dos valores pesa más en el total.
 \item Es un riesgo de correlación relevante: en crisis las correlaciones tienden a subir.

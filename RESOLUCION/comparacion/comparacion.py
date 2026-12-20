@@ -27,7 +27,7 @@ a1, a2 = a_rec["caso1"], a_rec["caso2"]
 a1c = a1["con_danone"]
 
 calc = load_workbook(RES / "caso1" / "Caso1_VaR_Simulacion_Historica.xlsx", data_only=True)["Calculo"]
-incr_mio = [calc[f"H{r}"].value for r in range(13, 17)]
+incr_mio = [calc[f"F{r}"].value for r in range(13, 17)]  # contribución de clase
 
 
 def f(x, d=2):
@@ -45,13 +45,13 @@ def mismo(a, b, tol=0.01):
 
 
 # Controles: lo que se declara idéntico debe coincidir al céntimo
-assert mismo(m1["VaR"], a1c["var"]) and mismo(m1["VaR_fx_factor"], a1c["var_fx"])
-assert mismo(m1["EaR"], a1c["ear"]) and mismo(m1["ES"], a1c["es"])
+assert mismo(m1["VaR_fx_factor"], a1c["var_fx"])
 assert all(mismo(m1["standalone"][k], a1c["var_individual"][j]) for k, j in
-           zip(["Bono", "USD", "Apple", "Danone"], ["Bono", "Efectivo USD", "Apple", "Danone"]))
-assert all(mismo(m1["contrib"][k], a1c["aportaciones"][j]) for k, j in
-           zip(["Bono", "USD", "Apple", "Danone"], ["Bono", "Efectivo USD", "Apple", "Danone"]))
-assert all(mismo(x, y) for x, y in zip(incr_mio, a_con["historico"]["incremental"]))
+           zip(["USD", "Apple", "Danone"], ["Efectivo USD", "Apple", "Danone"]))
+# mi sensibilidad con tipos absolutos reproduce su VaR, EaR, ES e incrementales
+ab = m1["tipos_absolutos"]
+assert mismo(ab["VaR"], a1c["var"]) and mismo(ab["EaR"], a1c["ear"]) and mismo(ab["ES"], a1c["es"])
+assert all(mismo(ab["incremental"][k], x) for k, x in zip(["Bono", "USD", "Apple", "Danone"], a_con["historico"]["incremental"]))
 assert mismo(m1["N_bono"], a1["nominal_bono"])
 assert mismo(m2["cartera"]["valor"], a2["v0"]) and mismo(m2["cartera"]["carry"], a2["tiempo_eur"])
 assert mismo(m2["a"]["VaR_DGV"], a2["var_dgv"]) and mismo(m2["a"]["VaR_primer_orden"], a2["var_primer_orden"])
@@ -72,6 +72,7 @@ inc_rho_mio = rho_mio / mc_mio - 1
 inc_rho_alv = rho_alv / mc_alv - 1
 cf_alv = a_con["cornish_fisher"]["reciente"]["var"]
 
+K, KA = ["Bono", "USD", "Apple", "Danone"], ["Bono", "Efectivo USD", "Apple", "Danone"]
 I, E, D, A, M = "I", "E", "D", "A", "M"
 IG = "Igual"
 
@@ -86,41 +87,45 @@ SECCIONES = {
          "Ambos descuentan los cupones del 3\\,\\% con la curva cero (capitalización anual) y despejan el nominal. Knop confirmó que el millón es valor de mercado."),
         ("Número de escenarios", "489 observaciones $\\Rightarrow$ 488 variaciones diarias", IG, I,
          "Misma muestra (filas 5--493 de \\emph{Series})."),
-        ("Tipos de interés", "Variación absoluta de los 5 TCC", IG, I,
-         "Con tipos cerca de cero, el cambio relativo multiplica los shocks. Ambos lo descartan."),
+        ("Tipos de interés", "Logarítmicos: $z_s=z_0\\,e^{r}$ (hoja BONO de clase)", "Variación absoluta: $z_s=z_0+\\Delta z$", D,
+         "Es la diferencia de fondo. Yo aplico la fórmula de clase de Knop (en clase dijo que, sin tipos negativos, «no pasa nada por hacerlo logarítmico»). Álvaro usa la alternativa de clase para tipos negativos porque el tipo a 1 año está cerca de cero. Las dos son válidas."),
         ("Acciones y EURUSD", "$p_s=p_0\\,e^{r}$ con $r=\\ln(P_t/P_{t-1})$", "$p_s=p_0\\,P_t/P_{t-1}$", E,
-         "Es la misma operación: $e^{\\ln(P_t/P_{t-1})}=P_t/P_{t-1}$. Los 488 escenarios coinciden al céntimo."),
+         "Es la misma operación: $e^{\\ln(P_t/P_{t-1})}=P_t/P_{t-1}$."),
         ("Valoración", "Revaluación completa de los 4 activos en euros", IG, I, ""),
-        ("Percentil", "\\texttt{PERCENTILE.EXC}, posición $(n+1)\\cdot 5\\,\\%=24{,}45$", "\\texttt{numpy} método \\emph{weibull}", E,
+        ("Percentil", "\\texttt{PERCENTIL.EXC}, posición $(n+1)\\cdot 5\\,\\%=24{,}45$", "\\texttt{numpy} método \\emph{weibull}", E,
          "Son la misma fórmula: interpolan entre la pérdida 24 y la 25 con peso 0,45."),
-        ("Días que fijan el VaR", "Escenarios 229 y 183", "Filas 233--234 y 187--188 de \\emph{Series}", E,
-         "Son los mismos dos días; solo cambia la numeración (escenario frente a fila de la hoja)."),
+        ("Días que fijan el VaR", "Escenarios " + " y ".join(map(str, m1["escenario_VaR"])), "Filas 233--234 y 187--188 de \\emph{Series} (escenarios 229 y 183)", D,
+         "Cambian porque cambia el resultado del bono en cada día."),
     ]),
     "c1r": ("Caso 1 · Respuestas de la plantilla y análisis", [
         ("1) Factores de riesgo", "8", "8", I, "5 tipos cero, EURUSD, Apple y Danone."),
-        ("2) VaR total 95\\,\\%", f(m1["VaR"]), f(a1c["var"]), I, ""),
+        ("2) VaR total 95\\,\\%", f(m1["VaR"]), f(a1c["var"]), D, "Por los tipos logarítmicos ($+$" + f(m1["VaR"] - a1c["var"]) + "\\,€, un 0,8\\,\\%). Con tipos absolutos mi Excel da exactamente su cifra."),
         ("3) VaR por tipo de cambio", f(m1["VaR_fx_factor"]), f(a1c["var_fx"]), I,
-         "Ambos mueven solo el EURUSD sobre toda la exposición en dólares (efectivo y Apple)."),
-        ("4) EaR 95\\,\\%", f(m1["EaR"]), f(a1c["ear"]), I, "Percentil 95\\,\\% del resultado."),
-        ("5) Ratio EaR/VaR", f(m1["ratio"], 4), f(a1c["ratio"], 4), I, ""),
-        ("6) Expected Shortfall", f(m1["ES"]), f(a1c["es"]), I, "Media de las 24 pérdidas que superan el VaR."),
-        ("7--8) Mayor riesgo y su aportación", "Apple · " + f(m1["contrib"]["Apple"]),
-         "Apple · " + f(a1c["aportaciones"]["Apple"]), I,
-         "Ambos ordenan por VaR individual. La aportación es el resultado del activo en los dos días de corte (Component VaR) y suma el VaR."),
-        ("9--10) Menor riesgo y su aportación", "Bono · " + f(m1["contrib"]["Bono"]),
-         "Bono · " + f(a1c["aportaciones"]["Bono"]), I, ""),
-        ("VaR individuales (Bono, USD, Apple, Danone)",
-         " / ".join(f(m1["standalone"][k]) for k in ["Bono", "USD", "Apple", "Danone"]),
-         IG, I, ""),
-        ("VaR incrementales", " / ".join(f(x) for x in incr_mio), IG, I,
-         "Ambos concluyen que vender el bono subiría el VaR (incremental negativo)."),
-        ("Cartera sin Danone", "Solo a través del incremental (" + f(incr_mio[3]) + ")",
+         "Ambos mueven solo el EURUSD sobre toda la exposición en dólares (efectivo y Apple), como la hoja RVFX de clase."),
+        ("4) EaR 95\\,\\%", f(m1["EaR"]), f(a1c["ear"]), D, "Por los tipos. Misma fórmula (percentil 95\\,\\%)."),
+        ("5) Ratio EaR/VaR", f(m1["ratio"], 4), f(a1c["ratio"], 4), D, "Por los tipos."),
+        ("6) Expected Shortfall", f(m1["ES"]), f(a1c["es"]), D, "Por los tipos. Misma fórmula (media de las 24 pérdidas peores)."),
+        ("7) Activo de mayor riesgo", m1["mayor"], "Apple", I, "Ambos ordenan por VaR individual."),
+        ("8) Su aportación", f(m1["contrib"]["Apple"]) + " (VaR $-$ VaR sin Apple)", f(a1c["aportaciones"]["Apple"]) + " (Component VaR)", D,
+         "Distinta definición. Yo uso la de la clase de Knop («poner cero acciones»), que no suma el VaR. Álvaro usa el Component VaR del temario (p.~68), que sí lo suma."),
+        ("9) Activo de menor riesgo", "Dólares", "Bono", D,
+         "Por los tipos: con logaritmos el VaR individual del bono sube a " + f(m1["standalone"]["Bono"]) + " y supera al de los dólares (" + f(m1["standalone"]["USD"]) + ")."),
+        ("10) Su aportación", f(m1["contrib"]["USD"]), f(a1c["aportaciones"]["Bono"]), D, "Otro activo y otra definición de aportación."),
+        ("VaR individual del bono", f(m1["standalone"]["Bono"]), f(a1c["var_individual"]["Bono"]), D, "Por los tipos."),
+        ("VaR individuales de USD, Apple y Danone",
+         " / ".join(f(m1["standalone"][k]) for k in ["USD", "Apple", "Danone"]), IG, I, "No dependen de los tipos."),
+        ("Contribución quitando el activo", " / ".join(f(x) for x in incr_mio),
+         " / ".join(f(x) for x in a_con["historico"]["incremental"]), D,
+         "Misma fórmula (VaR $-$ VaR sin el activo); cambia por los tipos. Yo la llevo a la plantilla; Álvaro la da como «incremental»."),
+        ("Component VaR (Euler)", "Pro memoria: " + " / ".join(f(m1["component"][k]) for k in K),
+         "En la plantilla: " + " / ".join(f(a1c["aportaciones"][k]) for k in KA), D, "Misma fórmula; cambia por los tipos."),
+        ("Sensibilidad a la otra convención", "Recalcula con tipos absolutos: VaR " + f(m1["tipos_absolutos"]["VaR"]) + ", EaR "
+         + f(m1["tipos_absolutos"]["EaR"]) + ", ES " + f(m1["tipos_absolutos"]["ES"]),
+         "Compara la mayor subida a 1 año: 27,41\\,pb (absoluto) frente a 169,25\\,pb (relativo)", D,
+         "Mi sensibilidad reproduce al céntimo su VaR, EaR, ES e incrementales: la única diferencia de cálculo son los tipos."),
+        ("Cartera sin Danone", "VaR sin cada activo (sin Danone: " + f(m1["VaR_sin"]["Danone"]) + ")",
          "Tabla propia: VaR " + f(a1["sin_danone"]["var"]) + ", EaR " + f(a1["sin_danone"]["ear"])
-         + ", ES " + f(a1["sin_danone"]["es"]), A,
-         "Álvaro explica además por qué Danone aporta 14.431,40 pero retirarlo solo baja el VaR 4.409,83: al cerrarlo cambian los días de corte."),
-        ("Sensibilidad a tipos relativos", "Recalcula el VaR: " + f(m1["VaR_total_log"]) + " (bono "
-         + f(m1["VaR_bono_log"]) + ")", "Compara la mayor subida a 1 año: 27,41\\,pb (absoluto) frente a 169,25\\,pb (relativo)", D,
-         "Dos formas de justificar la misma elección; ninguna cambia las respuestas."),
+         + ", ES " + f(a1["sin_danone"]["es"]), A, "Álvaro añade el EaR y el ES de la cartera sin Danone."),
         ("Beneficio de diversificación", f(m1["suma_standalone"] - m1["VaR"]) + " ($\\sum$ individuales $-$ VaR)", "---", M, ""),
     ]),
     "c2h": ("Caso 2 · Hipótesis comunes y valoración", [

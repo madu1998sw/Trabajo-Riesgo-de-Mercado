@@ -46,11 +46,13 @@
 
 \vspace{0.6em}
 \begin{tcolorbox}[colback=cIg!6,colframe=cIg!60!black,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt]
-\textbf{Veredicto: las dos resoluciones son correctas y no hay ningún error en ninguna de ellas.}
+\textbf{Veredicto: las dos resoluciones son correctas. Ninguna tiene errores de cálculo. La mía sigue al pie de la letra las fórmulas de clase; la de Álvaro se aparta de ellas en dos puntos del caso 1.}
 \begin{itemize}[leftmargin=1.2em]
-\item De las \textbf{20 celdas} de las plantillas, \textbf{\nCeldasIg\ son idénticas} al céntimo. Las 2 restantes son el VaR Monte Carlo (en euros y en \%): \mcMio\,€ en la mía frente a \mcAlv\,€ en la suya. La diferencia es ruido de simulación, no un error (véase la sección~\ref{sec:mc}).
-\item He comparado \textbf{\nTotal\ puntos}. \nComunes\ los hacemos los dos y en \textbf{\nIgEq\ llegamos al mismo resultado} (\nIg\ idénticos y \nEq\ equivalentes, es decir, el mismo resultado con distinta notación o implementación). Los otros \nDi\ son distintos pero válidos: 6 de cálculo y 4 de formato. Además, \nAl\ puntos solo los hace Álvaro y \nMi\ solo yo.
-\item El repositorio de Álvaro recoge cinco aclaraciones del profesorado (Knop y Cortés). \textbf{Mis decisiones coinciden con las cinco}, aunque yo las tomé sin conocerlas.
+\item \textbf{Caso 1.} Las diferencias vienen de dos convenciones. (1) \emph{Tipos}: yo uso logaritmos, como la hoja BONO de Knop; Álvaro usa variaciones absolutas, la alternativa de clase para tipos negativos. (2) \emph{Aportación al VaR}: yo uso la contribución de clase (VaR $-$ VaR sin el activo); Álvaro, el Component VaR del temario. Si en mi Excel se ponen los tipos en absoluto, salen exactamente su VaR, EaR, ES e incrementales.
+\item \textbf{Caso 2.} Idéntico salvo el VaR Monte Carlo (\mcMio\,€ frente a \mcAlv\,€), que difiere por ruido de simulación (sección~\ref{sec:mc}).
+\item De las \textbf{20 celdas} de las plantillas, \textbf{\nCeldasIg\ son idénticas} al céntimo: 3 del caso 1 y 8 del caso 2.
+\item He comparado \textbf{\nTotal\ puntos}. \nComunes\ los hacemos los dos y en \textbf{\nIgEq\ llegamos al mismo resultado} (\nIg\ idénticos y \nEq\ equivalentes). Los otros \nDi\ son distintos pero válidos. Además, \nAl\ puntos solo los hace Álvaro y \nMi\ solo yo.
+\item El repositorio de Álvaro recoge cinco aclaraciones del profesorado (Knop y Cortés). Mis decisiones coinciden con las cinco.
 \end{itemize}
 \end{tcolorbox}
 
@@ -104,7 +106,7 @@ En el apartado b pasa lo mismo: 52.787,94\,€ en la mía, 53.136,58\,€ en la 
 \begin{center}\small\setlength{\tabcolsep}{5pt}
 \begin{tabular}{@{}lccp{9.4cm}@{}}\toprule
 Apartado & Mía & Álvaro & Comentario \\\midrule
-Caso 1 (10 preguntas) & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Las 10 respuestas son idénticas al céntimo. \\
+Caso 1 (10 preguntas) & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & 3 respuestas idénticas; el resto cambia por la convención de tipos y de aportación. La mía es la de clase. \\
 2a · DGV e impacto & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Idénticos al céntimo; mismo método del percentil. \\
 2a · Monte Carlo & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Solo difiere por el ruido de simulación; la suya es más precisa. \\
 2b · Correlación 0,90 & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Misma matriz y validez; el VaR difiere solo por ruido. \\
@@ -118,12 +120,13 @@ Caso 1 (10 preguntas) & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correc
 \begin{enumerate}[leftmargin=1.4em]
 \item Un Monte Carlo de 2 millones de escenarios y un VaR sin ruido por integración. Es la mejora más útil: daría una cifra Monte Carlo prácticamente exacta en la plantilla.
 \item La detección del dato atípico de volatilidad del 09/09/2022, con una prueba de imputación. No cambia ningún resultado.
-\item Una tabla completa de la cartera sin Danone y la explicación de por qué su aportación (14.431,40\,€) supera su incremental (4.409,83\,€).
+\item El EaR y el ES de la cartera sin Danone.
 \item El escenario adverso con la volatilidad bajando 10\,pp ($-$73.830,53\,€).
 \end{enumerate}
 
 \textbf{Lo que hago yo y Álvaro no}:
 \begin{enumerate}[leftmargin=1.4em]
+\item Seguir en el caso 1 las fórmulas de clase de Knop (tipos con LN/EXP y contribución «poner cero acciones»), con una tabla que enlaza cada paso con su hoja de clase.
 \item El Monte Carlo completo dentro del Excel, con fórmulas vivas, y una hoja por apartado, como pediste.
 \item El rango admisible de la correlación ($[-0{,}815;\,0{,}966]$) y el VaR DGV con $\rho=0{,}90$.
 \item El VaR aislado de cada factor y el beneficio de diversificación del caso 1.
@@ -131,6 +134,6 @@ Caso 1 (10 preguntas) & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correc
 \item Cornish-Fisher con el término de curtosis, además del de asimetría.
 \end{enumerate}
 
-\textbf{Diferencias de forma}: Álvaro cambia los rótulos de las plantillas y les añade filas; yo las dejo como las dio el profesor. Su memoria es un único PDF de 5 páginas (ReportLab); la mía son tres PDF en \LaTeX.
+\textbf{Diferencias de forma}: Álvaro cambia los rótulos de las plantillas y les añade filas; yo las dejo como las dio el profesor. Su memoria es un único PDF de 5 páginas (ReportLab); la mía son tres memorias en \LaTeX, en PDF y en Word.
 
 \end{document}

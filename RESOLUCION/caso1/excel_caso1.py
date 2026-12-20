@@ -32,8 +32,8 @@ par = [
 ]
 for r, lab, f, fmt in par:
     ws.cell(r, 1, lab); c = ws.cell(r, 2, f); c.number_format = fmt
-ws["A26"] = "Tipos: variaciones absolutas (Δz, histórico /100). EURUSD, Apple y Danone: rendimientos logarítmicos, p_s = p_0·e^r. Revaluación completa."
-ws["A27"] = "Percentiles con PERCENTILE.EXC (convención del curso). VaR y ES se expresan como pérdida positiva."
+ws["A26"] = "Convención de clase (hoja BONO y RVFX de R. Knop): todos los factores, también los tipos, con r = LN(x_t/x_t-1) y escenario x_hoy·EXP(r). Revaluación completa."
+ws["A27"] = "VaR = −PERCENTIL.EXC(P&G;5%), EaR = PERCENTIL.EXC(P&G;95%), ESF = PROMEDIO.SI(P&G;\"<\"&−VaR). Contribución = VaR − VaR sin el activo (\"poner cero acciones\")."
 
 hdr("D3", "Resultados"); hdr("E3", "EUR")
 res = [
@@ -48,32 +48,33 @@ res = [
 for r, lab, f, fmt in res:
     ws.cell(r, 4, lab); c = ws.cell(r, 5, f); c.number_format = fmt; c.fill = Y
 
-for c, t in zip("DEFGH", ["Activo", "VaR individual", "Component VaR", "% del VaR total", "VaR incremental"]):
+for c, t in zip("DEFGHI", ["Activo", "VaR individual", "Contribución al VaR (clase)", "VaR cartera sin el activo", "% de la suma de contribuciones", "Pro memoria: Component VaR (Euler)"]):
     hdr(f"{c}12", t)
 assets = [("Bono", "S", "Y"), ("Dólares (USD)", "T", "Z"), ("Apple", "U", "AA"), ("Danone (corto)", "V", "AB")]
 for i, (name, col, colx) in enumerate(assets):
     r = 13 + i
     ws.cell(r, 4, name)
     ws.cell(r, 5, f"=-_xlfn.PERCENTILE.EXC({rng(col)},1-$B$21)").number_format = EUR
-    ws.cell(r, 6, f"=-(INDEX({rng(col)},$E$22)+$E$21*(INDEX({rng(col)},$E$23)-INDEX({rng(col)},$E$22)))").number_format = EUR
-    ws.cell(r, 7, f"=F{r}/$E$5").number_format = PCT
-    ws.cell(r, 8, f"=$E$5+_xlfn.PERCENTILE.EXC({rng(colx)},1-$B$21)").number_format = EUR
+    ws.cell(r, 7, f"=-_xlfn.PERCENTILE.EXC({rng(colx)},1-$B$21)").number_format = EUR
+    ws.cell(r, 6, f"=$E$5-G{r}").number_format = EUR
+    ws.cell(r, 8, f"=F{r}/$F$17").number_format = PCT
+    ws.cell(r, 9, f"=-(INDEX({rng(col)},$E$22)+$E$21*(INDEX({rng(col)},$E$23)-INDEX({rng(col)},$E$22)))").number_format = EUR
 ws["D17"] = "Suma"; ws["D17"].font = B
-for c in "EFGH":
-    ws[f"{c}17"] = f"=SUM({c}13:{c}16)"; ws[f"{c}17"].number_format = PCT if c == "G" else EUR; ws[f"{c}17"].font = B
+for c in "EFHI":
+    ws[f"{c}17"] = f"=SUM({c}13:{c}16)"; ws[f"{c}17"].number_format = PCT if c == "H" else EUR; ws[f"{c}17"].font = B
 ws["D18"] = "Beneficio de diversificación (Σ VaR individuales − VaR total)"; ws["E18"] = "=E17-E5"; ws["E18"].number_format = EUR
 ws["D20"] = "Posición del percentil h=(n+1)(1−NC)"; ws["E20"] = "=(B22+1)*(1-B21)"
 ws["D21"] = "Peso de interpolación f = h − INT(h)"; ws["E21"] = "=E20-INT(E20)"
 ws["D22"] = "Fila del escenario k-ésimo peor (k=INT(h))"; ws["E22"] = f"=MATCH(SMALL({rng('W')},INT(E20)),{rng('W')},0)"
 ws["D23"] = "Fila del escenario (k+1)-ésimo peor"; ws["E23"] = f"=MATCH(SMALL({rng('W')},INT(E20)+1),{rng('W')},0)"
-ws["D24"] = "Control: VaR reconstruido con esos dos escenarios"; ws["E24"] = "=F17"; ws["E24"].number_format = EUR
-ws["D26"] = "7) Activo de mayor riesgo (mayor VaR individual)"; ws["E26"] = "=INDEX(D13:D16,MATCH(MAX(E13:E16),E13:E16,0))"
+ws["D24"] = "Control: la suma de Component VaR reproduce el VaR"; ws["E24"] = "=I17"; ws["E24"].number_format = EUR
+ws["D26"] = "7) Activo de mayor riesgo (mayor VaR individual) y 8) su contribución"; ws["E26"] = "=INDEX(D13:D16,MATCH(MAX(E13:E16),E13:E16,0))"
 ws["F26"] = "=INDEX(F13:F16,MATCH(MAX(E13:E16),E13:E16,0))"; ws["F26"].number_format = EUR
-ws["D27"] = "9) Activo de menor riesgo (menor VaR individual)"; ws["E27"] = "=INDEX(D13:D16,MATCH(MIN(E13:E16),E13:E16,0))"
+ws["D27"] = "9) Activo de menor riesgo (menor VaR individual) y 10) su contribución"; ws["E27"] = "=INDEX(D13:D16,MATCH(MIN(E13:E16),E13:E16,0))"
 ws["F27"] = "=INDEX(F13:F16,MATCH(MIN(E13:E16),E13:E16,0))"; ws["F27"].number_format = EUR
 for c in ("E26", "F26", "E27", "F27"): ws[c].fill = Y
 
-heads = ["Escenario", "Δz 1A", "Δz 2A", "Δz 3A", "Δz 4A", "Δz 5A", "r EURUSD", "r Apple", "r Danone",
+heads = ["Escenario", "r TCC 1A", "r TCC 2A", "r TCC 3A", "r TCC 4A", "r TCC 5A", "r EURUSD", "r Apple", "r Danone",
  "z1 sim", "z2 sim", "z3 sim", "z4 sim", "z5 sim", "EURUSD sim", "Apple sim", "Danone sim", "Precio bono sim",
  "P&G Bono", "P&G USD", "P&G Apple", "P&G Danone", "P&G TOTAL", "P&G factor EURUSD",
  "P&G sin Bono", "P&G sin USD", "P&G sin Apple", "P&G sin Danone"]
@@ -82,9 +83,9 @@ for j, t in enumerate(heads, 1):
 for j in range(1, N + 1):
     r = R0 + j - 1; s1, s0 = 5 + j, 4 + j
     row = [j]
-    row += [f"=(Series!{c}{s1}-Series!{c}{s0})/100" for c in "BCDEF"]
+    row += [f"=LN(Series!{c}{s1}/Series!{c}{s0})" for c in "BCDEF"]
     row += [f"=LN(Series!{c}{s1}/Series!{c}{s0})" for c in "GHI"]
-    row += [f"=$B${4+i}+{L(2+i)}{r}" for i in range(5)]
+    row += [f"=$B${4+i}*EXP({L(2+i)}{r})" for i in range(5)]
     row += [f"=$B$9*EXP(G{r})", f"=$B$10*EXP(H{r})", f"=$B$11*EXP(I{r})"]
     row += [f"=$B$12/(1+J{r})^1+$B$12/(1+K{r})^2+$B$12/(1+L{r})^3+$B$12/(1+M{r})^4+(1+$B$12)/(1+N{r})^5"]
     row += [f"=$B$15*R{r}-$B$13", f"=$B$16/O{r}-$B$16/$B$9", f"=$B$18*P{r}/O{r}-$B$18*$B$10/$B$9",
@@ -99,6 +100,8 @@ ws.column_dimensions["A"].width = 40; ws.column_dimensions["D"].width = 62
 for k in range(2, 29):
     if L(k) != "D": ws.column_dimensions[L(k)].width = 13
 ws.column_dimensions["E"].width = 16
+for c in "FGHI": ws.column_dimensions[c].width = 17
+for c in "DEFGHI": ws[f"{c}12"].alignment = Alignment(wrap_text=True, vertical="center")
 ws.freeze_panes = f"B{R0}"
 
 rs = wb["Resultados"]
@@ -109,10 +112,9 @@ for k, v in links.items():
     rs[k] = v
     if k not in ("B1", "B5", "B7", "B8"): rs[k].number_format = EUR
 rs["B5"].number_format = "0.000"
-rs["A12"] = "Unidades: euros, horizonte 1 día, NC 95%. Detalle y fórmulas en la hoja 'Calculo'. Aportación = Component VaR (aditivo)."
+rs["A12"] = "Unidades: euros, horizonte 1 día, NC 95%. Fórmulas de clase en la hoja 'Calculo'. Aportación = VaR cartera − VaR cartera sin el activo."
 rs.column_dimensions["A"].width = 30; rs.column_dimensions["B"].width = 18; rs.column_dimensions["C"].width = 16
-wb.move_sheet("Resultados", offset=-2)
-wb.active = 0
+wb.active = wb.sheetnames.index("Resultados")
 from openpyxl.workbook.properties import CalcProperties
 wb.calculation = CalcProperties(calcMode="auto", fullCalcOnLoad=True)
 wb.save(OUT); print(OUT)

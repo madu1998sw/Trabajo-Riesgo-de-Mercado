@@ -3,27 +3,31 @@
 Posición en Danone & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Corto de $-$1.000.000\,€ (\ensuremath{-}16.722,41 acciones)} & \estIg & La hoja \emph{Cartera} la incluye aunque el PDF no la cite. R.~Knop confirmó a Álvaro que el corto entra. \\
 Bono: valor y nominal & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 1.000.000\,€ de mercado $\Rightarrow$ nominal 992.736,07\,€ (precio 100,7317\,\%)} & \estIg & Ambos descuentan los cupones del 3\,\% con la curva cero (capitalización anual) y despejan el nominal. Knop confirmó que el millón es valor de mercado. \\
 Número de escenarios & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 489 observaciones $\Rightarrow$ 488 variaciones diarias} & \estIg & Misma muestra (filas 5--493 de \emph{Series}). \\
-Tipos de interés & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Variación absoluta de los 5 TCC} & \estIg & Con tipos cerca de cero, el cambio relativo multiplica los shocks. Ambos lo descartan. \\
-Acciones y EURUSD & $p_s=p_0\,e^{r}$ con $r=\ln(P_t/P_{t-1})$ & $p_s=p_0\,P_t/P_{t-1}$ & \estEq & Es la misma operación: $e^{\ln(P_t/P_{t-1})}=P_t/P_{t-1}$. Los 488 escenarios coinciden al céntimo. \\
+Tipos de interés & Logarítmicos: $z_s=z_0\,e^{r}$ (hoja BONO de clase) & Variación absoluta: $z_s=z_0+\Delta z$ & \estDi & Es la diferencia de fondo. Yo aplico la fórmula de clase de Knop (en clase dijo que, sin tipos negativos, «no pasa nada por hacerlo logarítmico»). Álvaro usa la alternativa de clase para tipos negativos porque el tipo a 1 año está cerca de cero. Las dos son válidas. \\
+Acciones y EURUSD & $p_s=p_0\,e^{r}$ con $r=\ln(P_t/P_{t-1})$ & $p_s=p_0\,P_t/P_{t-1}$ & \estEq & Es la misma operación: $e^{\ln(P_t/P_{t-1})}=P_t/P_{t-1}$. \\
 Valoración & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Revaluación completa de los 4 activos en euros} & \estIg &  \\
-Percentil & \texttt{PERCENTILE.EXC}, posición $(n+1)\cdot 5\,\%=24{,}45$ & \texttt{numpy} método \emph{weibull} & \estEq & Son la misma fórmula: interpolan entre la pérdida 24 y la 25 con peso 0,45. \\
-Días que fijan el VaR & Escenarios 229 y 183 & Filas 233--234 y 187--188 de \emph{Series} & \estEq & Son los mismos dos días; solo cambia la numeración (escenario frente a fila de la hoja). \\
+Percentil & \texttt{PERCENTIL.EXC}, posición $(n+1)\cdot 5\,\%=24{,}45$ & \texttt{numpy} método \emph{weibull} & \estEq & Son la misma fórmula: interpolan entre la pérdida 24 y la 25 con peso 0,45. \\
+Días que fijan el VaR & Escenarios 223 y 141 & Filas 233--234 y 187--188 de \emph{Series} (escenarios 229 y 183) & \estDi & Cambian porque cambia el resultado del bono en cada día. \\
 \end{tablacomp}
 \subsection*{Caso 1 · Respuestas de la plantilla y análisis}\addcontentsline{toc}{subsection}{Caso 1 · Respuestas de la plantilla y análisis}
 \begin{tablacomp}
 1) Factores de riesgo & 8 & 8 & \estIg & 5 tipos cero, EURUSD, Apple y Danone. \\
-2) VaR total 95\,\% & 29.909,72 & 29.909,72 & \estIg &  \\
-3) VaR por tipo de cambio & 17.506,62 & 17.506,62 & \estIg & Ambos mueven solo el EURUSD sobre toda la exposición en dólares (efectivo y Apple). \\
-4) EaR 95\,\% & 32.051,11 & 32.051,11 & \estIg & Percentil 95\,\% del resultado. \\
-5) Ratio EaR/VaR & 1,0716 & 1,0716 & \estIg &  \\
-6) Expected Shortfall & 38.219,41 & 38.219,41 & \estIg & Media de las 24 pérdidas que superan el VaR. \\
-7--8) Mayor riesgo y su aportación & Apple · 12.833,96 & Apple · 12.833,96 & \estIg & Ambos ordenan por VaR individual. La aportación es el resultado del activo en los dos días de corte (Component VaR) y suma el VaR. \\
-9--10) Menor riesgo y su aportación & Bono · 637,78 & Bono · 637,78 & \estIg &  \\
-VaR individuales (Bono, USD, Apple, Danone) & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 4.583,91 / 8.753,31 / 26.804,08 / 15.521,06} & \estIg &  \\
-VaR incrementales & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering \ensuremath{-}181,22 / 680,93 / 12.409,95 / 4.409,83} & \estIg & Ambos concluyen que vender el bono subiría el VaR (incremental negativo). \\
-Cartera sin Danone & Solo a través del incremental (4.409,83) & Tabla propia: VaR 25.499,89, EaR 27.639,11, ES 36.582,23 & \estAl & Álvaro explica además por qué Danone aporta 14.431,40 pero retirarlo solo baja el VaR 4.409,83: al cerrarlo cambian los días de corte. \\
-Sensibilidad a tipos relativos & Recalcula el VaR: 30.144,93 (bono 11.508,31) & Compara la mayor subida a 1 año: 27,41\,pb (absoluto) frente a 169,25\,pb (relativo) & \estDi & Dos formas de justificar la misma elección; ninguna cambia las respuestas. \\
-Beneficio de diversificación & 25.752,64 ($\sum$ individuales $-$ VaR) & --- & \estMi &  \\
+2) VaR total 95\,\% & 30.144,93 & 29.909,72 & \estDi & Por los tipos logarítmicos ($+$235,21\,€, un 0,8\,\%). Con tipos absolutos mi Excel da exactamente su cifra. \\
+3) VaR por tipo de cambio & 17.506,62 & 17.506,62 & \estIg & Ambos mueven solo el EURUSD sobre toda la exposición en dólares (efectivo y Apple), como la hoja RVFX de clase. \\
+4) EaR 95\,\% & 32.869,95 & 32.051,11 & \estDi & Por los tipos. Misma fórmula (percentil 95\,\%). \\
+5) Ratio EaR/VaR & 1,0904 & 1,0716 & \estDi & Por los tipos. \\
+6) Expected Shortfall & 39.695,42 & 38.219,41 & \estDi & Por los tipos. Misma fórmula (media de las 24 pérdidas peores). \\
+7) Activo de mayor riesgo & Apple & Apple & \estIg & Ambos ordenan por VaR individual. \\
+8) Su aportación & 9.065,14 (VaR $-$ VaR sin Apple) & 12.833,96 (Component VaR) & \estDi & Distinta definición. Yo uso la de la clase de Knop («poner cero acciones»), que no suma el VaR. Álvaro usa el Component VaR del temario (p.~68), que sí lo suma. \\
+9) Activo de menor riesgo & Dólares & Bono & \estDi & Por los tipos: con logaritmos el VaR individual del bono sube a 11.508,31 y supera al de los dólares (8.753,31). \\
+10) Su aportación & 418,32 & 637,78 & \estDi & Otro activo y otra definición de aportación. \\
+VaR individual del bono & 11.508,31 & 4.583,91 & \estDi & Por los tipos. \\
+VaR individuales de USD, Apple y Danone & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 8.753,31 / 26.804,08 / 15.521,06} & \estIg & No dependen de los tipos. \\
+Contribución quitando el activo & 54,00 / 418,32 / 9.065,14 / 3.315,24 & \ensuremath{-}181,22 / 680,93 / 12.409,95 / 4.409,83 & \estDi & Misma fórmula (VaR $-$ VaR sin el activo); cambia por los tipos. Yo la llevo a la plantilla; Álvaro la da como «incremental». \\
+Component VaR (Euler) & Pro memoria: \ensuremath{-}1.487,97 / 6.811,97 / 12.705,95 / 12.114,98 & En la plantilla: 637,78 / 2.006,58 / 12.833,96 / 14.431,40 & \estDi & Misma fórmula; cambia por los tipos. \\
+Sensibilidad a la otra convención & Recalcula con tipos absolutos: VaR 29.909,72, EaR 32.051,11, ES 38.219,41 & Compara la mayor subida a 1 año: 27,41\,pb (absoluto) frente a 169,25\,pb (relativo) & \estDi & Mi sensibilidad reproduce al céntimo su VaR, EaR, ES e incrementales: la única diferencia de cálculo son los tipos. \\
+Cartera sin Danone & VaR sin cada activo (sin Danone: 26.829,69) & Tabla propia: VaR 25.499,89, EaR 27.639,11, ES 36.582,23 & \estAl & Álvaro añade el EaR y el ES de la cartera sin Danone. \\
+Beneficio de diversificación & 32.441,83 ($\sum$ individuales $-$ VaR) & --- & \estMi &  \\
 \end{tablacomp}
 \subsection*{Caso 2 · Hipótesis comunes y valoración}\addcontentsline{toc}{subsection}{Caso 2 · Hipótesis comunes y valoración}
 \begin{tablacomp}

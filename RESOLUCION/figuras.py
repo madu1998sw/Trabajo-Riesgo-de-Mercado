@@ -30,12 +30,12 @@ names = ["Bono", "Dólares", "Apple", "Danone (corto)"]; keys = ["Bono", "USD", 
 y = np.arange(4); h = 0.36
 sa = [R1["standalone"][k] for k in keys]; co = [R1["contrib"][k] for k in keys]
 ax.barh(y + h / 2 + 0.01, sa, h, color=BLUE, label="VaR individual")
-ax.barh(y - h / 2 - 0.01, co, h, color=ORANGE, label="Component VaR (aportación)")
+ax.barh(y - h / 2 - 0.01, co, h, color=ORANGE, label="Contribución: VaR − VaR sin el activo")
 for yi, v in zip(y, sa): ax.text(v + 300, yi + h / 2, f"{v:,.0f}".replace(",", "."), va="center", fontsize=8, color=INK)
 for yi, v in zip(y, co): ax.text(v + 300, yi - h / 2, f"{v:,.0f}".replace(",", "."), va="center", fontsize=8, color=INK)
 ax.set_yticks(y, names); ax.xaxis.set_major_formatter(eur); ax.set_xlabel("EUR"); ax.grid(axis="y", visible=False)
 ax.legend(loc="lower right"); ax.set_xlim(0, max(sa) * 1.15)
-ax.set_title(f"Caso 1 · VaR individual vs aportación al VaR total ({R1['VaR']:,.0f} €)".replace(",", "."), loc="left")
+ax.set_title(f"Caso 1 · VaR individual y contribución al VaR total ({R1['VaR']:,.0f} €)".replace(",", "."), loc="left")
 save(fig, c1 / "figuras" / "c1_aportaciones.pdf")
 
 # ---------------- Caso 2 ----------------
