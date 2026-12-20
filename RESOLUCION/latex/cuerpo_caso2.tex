@@ -1,0 +1,178 @@
+\section{Caso 2. VaR paramétrico, Monte Carlo, estrés y escenarios}
+
+\subsection{Cartera, datos e hipótesis comunes}
+Cartera a 15/05/2026: 50.000 acciones de Telefónica (3,944\eur), 30.000 acciones de BBVA (18,875\eur) y 30.000 puts europeas \emph{largas} ATM sobre BBVA. Las puts tienen $K=18{,}875$, $T_0=0{,}5$ años, $r=3\thinspace\%$ continuo, sin dividendos y volatilidad implícita $\sigma_0=31{,}807\thinspace\%$.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrlr}\toprule
+Concepto & Valor & Concepto & Valor\\\midrule
+Prima put (Black-Scholes) & \dPut & Valor Telefónica & \dVtef\eur\\
+Delta put & \dDelta & Valor BBVA & \dVbbva\eur\\
+Gamma put & \dGamma & Valor puts & \dVputs\eur\\
+Vega put (por 1,00 de vol.) & \dVega & \textbf{Valor cartera} & \textbf{\dValor\eur}\\
+Theta put (anual) & \dTheta & $T_1=T_0-10/365$ & \dTuno\\\bottomrule
+\end{tabular}
+\caption{Valoración inicial.}\end{table}
+
+\textbf{Factores y calibración.} Se usan tres factores: $x=(r_B,\,r_T,\,\Delta\sigma)$. Son los rendimientos \emph{relativos} diarios de BBVA y Telefónica y la variación \emph{absoluta} de la volatilidad implícita, como pide el enunciado. Se calibran con las 504 observaciones más recientes (24/05/2024--15/05/2026; 503 variaciones), con la covarianza muestral $\Sigma_1$, y se escalan a 10 días con $\Sigma_{10}=10\,\Sigma_1$ (factores i.i.d.).
+\begin{itemize}
+\item Volatilidad anualizada: BBVA \dVolB, Telefónica \dVolT. La volatilidad implícita varía \dVolV\ p.p./día.
+\item Correlaciones: BBVA--TEF \dRhoBT, BBVA--vol \dRhoBV, TEF--vol \dRhoTV.
+\item Desviación a 10 días: BBVA \dSdB, TEF \dSdT, vol \dSdV\ p.p.
+\end{itemize}
+Media cero: la estimación con media impuesta igual a cero da prácticamente el mismo VaR (42.173\eur\ frente a 42.125\eur).
+
+\textbf{Exposiciones.}
+\begin{itemize}
+\item \textbf{Delta BBVA}: \dExB\eur\ por +1\thinspace\%. Las puts compensan \dExPutAcc\ de las 30.000 acciones, así que la delta neta equivale a \dExNeta\ acciones.
+\item \textbf{Delta Telefónica}: \dExT\eur/\% (sin cubrir).
+\item \textbf{Vega}: +\dExV\eur\ por punto de volatilidad (larga en volatilidad).
+\item \textbf{Gamma}: positiva (convexidad favorable), +\dExG\eur$\cdot(\%)^2$.
+\item \textbf{Theta}: \dCarry\eur\ en 10 días naturales (coste temporal de la protección).
+\end{itemize}
+Por factor aislado (Monte Carlo), el VaR sería de \dIsoB\eur\ por BBVA, \dIsoT\eur\ por Telefónica y \dIsoV\eur\ por la volatilidad implícita.
+
+\subsection{a) Medición del VaR 99\thinspace\% a 10 días}
+\textbf{Paramétrico delta-gamma-vega (DGV).} La P\&G aproximada a 10 días es:
+\[
+\Delta V \approx \underbrace{b_B r_B + b_T r_T + b_V\,\Delta\sigma}_{\text{delta y vega}} + \tfrac12\gamma\, r_B^2 + \Theta_{10},
+\]
+con $b_B=(n_B+n_P\Delta)S_B$, $b_T=n_T S_T$, $b_V=n_P\,\nu$ y $\gamma=n_P\Gamma S_B^2$.
+
+\emph{Efecto temporal}: se trata como un término \emph{determinista} $\Theta_{10}=n_P[P(S_0,\sigma_0,T_1)-P(S_0,\sigma_0,T_0)]=\dCarry\eur$. Es la caída exacta de la prima por el paso de 10 días naturales; la versión lineal $\theta\cdot10/365$ daría \dThetaLin\eur. Las griegas se evalúan en $T_0$.
+
+\emph{Percentil (no delta-normal)}. Con $x\sim N(0,\Sigma_{10})$, $\Delta V$ es una forma cuadrática de normales y no es normal. Como $\gamma$ solo afecta a $r_B$, condicionado a $r_B$ los otros dos factores son normales:
+\[
+\Delta V\,|\,r_B\sim N\big(\mu(r_B),s^2\big),\qquad \mu(r_B)=\Theta_{10}+\big(b_B+b_T\beta_T+b_V\beta_V\big)r_B+\tfrac12\gamma r_B^2,
+\]
+con $\beta_j=\Sigma_{jB}/\Sigma_{BB}$ y $s^2$ la varianza condicional de $b_T r_T+b_V\Delta\sigma$. Por tanto:
+\[
+F(q)=P(\Delta V\le q)=\int \Phi\!\Big(\frac{q-\mu(r)}{s}\Big)\,\phi_{r_B}(r)\,dr .
+\]
+El VaR es $-q^\ast$ con $F(q^\ast)=1\thinspace\%$. La integral se calcula con una rejilla de 721 puntos y $q^\ast$ por bisección, todo con fórmulas en la hoja \textit{a\_Medicion}. Es el \emph{percentil exacto} de la aproximación DGV. Se contrasta con Cornish-Fisher sobre los momentos exactos de la forma cuadrática (asimetría \dSkew, curtosis en exceso \dKurt), que da \dVaRcf\eur, y con un Monte Carlo de $10^6$ escenarios sobre la propia cuadrática, que da \dVaRmcdgv\eur.
+
+\textbf{Monte Carlo con revaluación completa.} Se generan 20.000 vectores $z\sim N(0,I)$ con semilla fija, se correlacionan con la Cholesky de $\Sigma_{10}$ ($x=Lz$) y se fijan los factores al horizonte con deriva cero: $S_{10}=S_0(1+r)$, $\sigma_{10}=\sigma_0+\Delta\sigma$, de modo que $E(X_{10})=X_0$. Cada escenario revalúa la put con Black-Scholes con plazo $T_1$, y el VaR es $-\text{Percentil}_{1\%}$ de la P\&G.
+
+\emph{Criterio para volatilidades no positivas}: suelo $\sigma_{10}=\max(\sigma_0+\Delta\sigma,\,1\thinspace\%)$, aplicado igual en todos los apartados. Se activa en \textbf{0} escenarios: haría falta una caída de unas 9,6 desviaciones.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrr}\toprule
+Método (99\thinspace\%, 10 días) & VaR (EUR) & \% cartera\\\midrule
+Paramétrico DGV (percentil exacto) & \textbf{\dVaRdgv} & \dVaRdgvp\\
+Monte Carlo revaluación completa (20.000) & \textbf{\dVaRmc} & \dVaRmcp\\
+\quad contraste: Monte Carlo $10^6$ escenarios & \dVaRmcbig & \\
+Primer orden (delta-vega + tiempo, normal) & \dVaRlin & \\
+\textbf{Impacto aproximación primer orden} (primer orden $-$ DGV) & \textbf{\dImp} & \dImpp\\\bottomrule
+\end{tabular}
+\caption{Plantilla de resultados, apartado a). Error estándar del cuantil MC con 20.000 escenarios $\approx$ \dSE\eur\ (bootstrap).}\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{c2_mc.pdf}
+\caption{Distribución Monte Carlo de la P\&G a 10 días y VaR por método.}\end{figure}
+
+\textbf{Comparación e interpretación.}
+\begin{itemize}
+\item \textbf{DGV frente a Monte Carlo}: difieren \dDifMC\eur, menos del 1\thinspace\% y del orden del error de muestreo. Con $10^6$ escenarios la diferencia sistemática es de un 0,5\thinspace\%, por términos que la DGV omite: \emph{vanna} (cruce spot--vol), \emph{volga} y el cambio de gamma en movimientos grandes. Para esta cartera y este horizonte, la DGV es una aproximación muy buena y algo conservadora.
+\item \textbf{Primer orden}: sobrestima el VaR en un \dImprel. Con una put \emph{larga}, la gamma es positiva: la cartera pierde menos de lo que dice la delta cuando BBVA cae y gana más cuando sube (figura~\ref{fig:perfil}). Si la put estuviera vendida, el error tendría el signo contrario y sería peligroso.
+\item \textbf{Exposiciones relevantes}: el riesgo principal es la \textbf{delta neta de BBVA} y, en segundo lugar, Telefónica, que no tiene cobertura. La \textbf{vega} es relevante: una caída de la volatilidad implícita resta valor a la protección. Que la correlación BBVA--vol sea negativa ($\dRhoBV$) favorece a la cartera, porque cuando BBVA cae la volatilidad suele subir y la put gana por dos vías. La \textbf{gamma} reduce el VaR, y el efecto tiempo lo aumenta en \dCarry\eur, como se ve al comparar con el VaR DGV sin tiempo (\dVaRdgvst\eur).
+\item \textbf{Escalado por $\sqrt{t}$}: escalar las covarianzas de los \emph{factores} ($\Sigma_{10}=10\Sigma_1$) es razonable si son i.i.d. Escalar el \emph{VaR de la cartera} no lo es. El VaR DGV a 1 día es \dVaRunod\eur; multiplicado por $\sqrt{10}$ da \dVaRunodx\eur, un \dErrRaiz\ más que el VaR a 10 días calculado directamente (Monte Carlo: \dVaRmcunodx\eur). El término de gamma crece con $h$ y no con $\sqrt h$, la theta también es lineal en $h$ y la distribución no es normal. Con gamma larga, $\sqrt t$ sobrestima; con gamma corta subestimaría. En carteras con opciones hay que calcular el horizonte directamente.
+\end{itemize}
+
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{c2_perfil.pdf}
+\caption{P\&G a 10 días frente al movimiento de BBVA: revaluación completa, DGV y delta.}\label{fig:perfil}\end{figure}
+
+\subsection{b) Sensibilidad a la correlación (\texorpdfstring{$\rho_{TEF,BBVA}=0{,}90$}{rho=0,90})}
+Se sustituye $\rho_{BT}=\dRhoBT$ por 0,90 y se mantienen las volatilidades marginales y las correlaciones con la volatilidad ($\dRhoBV$ y $\dRhoTV$).
+
+\textbf{Validez de la matriz.} Hay que comprobar que sigue siendo semidefinida positiva. Los menores principales son 1, $1-0{,}9^2=0{,}19$ y el determinante \bDet, todos $\ge0$; los autovalores son \bEigs. Con $\rho_{13}$ y $\rho_{23}$ fijos, el rango admisible de $\rho_{12}$ es $[\rho_{13}\rho_{23}\pm\sqrt{(1-\rho_{13}^2)(1-\rho_{23}^2)}]=[\bRmin;\ \bRmax]$, y 0,90 está dentro. Por tanto \textbf{no hace falta ningún ajuste}. Si hubiera hecho falta, el criterio documentado en la hoja sería reducir $|\rho_{13}|$ y $|\rho_{23}|$ proporcionalmente hasta $\det\ge0$, o usar la matriz de correlación más cercana de Higham, manteniendo $\rho_{12}=0{,}90$.
+
+\textbf{Resultado.} Con la misma Cholesky recalculada y los mismos $z$ (números aleatorios comunes, para aislar el efecto):
+\begin{itemize}
+\item \textbf{VaR MC $=\bVaR$\eur} (\bVaRp), \textbf{+\bInc\eur\ (+\bIncp)} respecto al caso base. Con $10^6$ escenarios, \bVaRbig\eur; con DGV, \bVaRdgv\eur.
+\item Al subir la correlación entre las dos acciones desaparece la diversificación entre la delta de Telefónica (sin cubrir) y la delta neta de BBVA: las pérdidas de ambas tienden a coincidir.
+\item Para la cartera sin put, el VaR subiría de \bAccBase\ a \bAccRho\eur\ (+\bAccInc). Con put el aumento relativo es mayor, porque la put reduce el riesgo propio de BBVA y la diversificación entre los dos valores pesa más en el total.
+\item Es un riesgo de correlación relevante: en crisis las correlaciones tienden a subir.
+\end{itemize}
+
+\subsection{c) VaR en condiciones de estrés}
+\textbf{Criterio.} Se evalúan las \cNv\ ventanas móviles de 252 días de negocio (251 variaciones) entre 2008 y 2026. Se elige la que \emph{maximiza el VaR paramétrico DGV 99\thinspace\% a 10 días de la cartera actual}, con las mismas sensibilidades y el mismo método del apartado a).
+
+El criterio es específico de la cartera: no busca la ventana más volátil del mercado, sino la de mayor pérdida potencial para estas posiciones. Recoge las volatilidades de los tres factores, las correlaciones entre ellos (incluida la de spot con volatilidad, que determina si la put protege) y la convexidad.
+
+\textbf{Ventana seleccionada: \cIni\ -- \cFin\ (COVID-19)}. Sus características son:
+\begin{itemize}
+\item Volatilidad BBVA \cVolB, Telefónica \cVolT; vol implícita \cVolV\ p.p./día.
+\item $\rho_{BT}=\cRhoBT$, $\rho_{BV}=\cRhoBV$.
+\end{itemize}
+\textbf{VaR estresado = \cVaR\eur\ (\cVaRp)}, \textbf{\cRatio\ veces el VaR reciente}. Como contraste, en esa ventana el Monte Carlo con revaluación completa da \cMC\eur: con movimientos grandes la aproximación DGV pierde precisión.
+
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{c2_estres.pdf}
+\caption{VaR por ventana móvil para la cartera con put y para la cartera solo de acciones.}\end{figure}
+
+\textbf{¿Sirve la misma ventana para una cartera solo de acciones?} Para esa cartera (lineal, delta-normal), la ventana de mayor riesgo es \cAccIni--\cAccFin, prácticamente la misma. La ventana elegida ocupa el puesto \cRank\ de \cNv\ (VaR \cAccSel\eur\ frente al máximo de \cAccMax\eur). Con estos datos sería igualmente adecuada, pero por coincidencia, no como regla general:
+\begin{itemize}
+\item Sin la put, el multiplicador de estrés es mayor: \cAccRatio\ veces el VaR reciente de \cAccRec\eur, frente a \cRatio.
+\item El riesgo de la cartera con put depende además de la vega y de la correlación spot--vol. Una ventana con caídas de bolsa \emph{sin} subida de la volatilidad implícita (o con caída) sería más dañina para la cartera con put de lo que indicaría el ranking de la cartera solo de acciones.
+\item La ventana debe recalibrarse si cambia la composición de la cartera.
+\end{itemize}
+
+\subsection{d) Escenario adverso y revaluación}
+Escenario: Telefónica $-12\thinspace\%$, BBVA $-18\thinspace\%$ y volatilidad implícita $+10$ p.p., con revaluación completa a $T_1$.
+\begin{table}[H]\centering\small
+\begin{tabular}{lr}\toprule
+Componente & P\&G (EUR)\\\midrule
+Acciones Telefónica & \eTEF\\
+Acciones BBVA & \eBBVA\\
+Puts BBVA (prima 1,5406 $\to$ \ePutF) & +\ePuts\\\midrule
+\textbf{Total cartera (revaluación completa)} & \textbf{\ePyG}\\
+\quad aproximación DGV / primer orden & \eDGV\ / \eLin\\
+\quad pro memoria: sin las puts / si la vol. no sube & \eSinPut\ / \eSinVol\\\bottomrule
+\end{tabular}
+\caption{Revaluación del escenario adverso a 10 días naturales.}\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=0.85\textwidth]{c2_escenario.pdf}
+\caption{Descomposición de la P\&G del escenario adverso.}\end{figure}
+
+\textbf{Resultado.} La pérdida es de \ePyGabs\eur: \textbf{\eVeces\ veces el VaR 99\thinspace\%} y \eVecesStress\ veces el VaR estresado. La put recupera \ePuts\eur, más de la mitad de la pérdida de las acciones. Si la volatilidad no subiera, la pérdida sería de \eSinVol\eur: la vega es parte esencial de la cobertura.
+
+\textbf{¿Por qué el escenario supera al VaR?}
+\begin{itemize}
+\item El VaR es un percentil, no la pérdida máxima: el 1\thinspace\% de los casos lo supera por definición y no dice cuánto.
+\item El escenario combina tres movimientos extremos a la vez: BBVA $-\eSigB\sigma$, TEF $-\eSigT\sigma$ y vol $+\eSigV\sigma$ a 10 días. Su distancia de Mahalanobis es \eMaha, mientras que el elipsoide del 99\thinspace\% en 3 dimensiones tiene radio 3,37. Con la normalidad y las correlaciones calibradas en dos años tranquilos, es casi imposible.
+\item En la realidad las colas son más gruesas, las correlaciones suben en las crisis y hay saltos y huecos de liquidez. Por eso el VaR se complementa con estrés y escenarios.
+\end{itemize}
+
+\subsection{e) Nota al Comité de Riesgos}
+\begin{center}\fbox{\begin{minipage}{0.95\textwidth}\small
+\textbf{Para:} Comité de Riesgos \hfill \textbf{Asunto:} riesgo de mercado de la cartera TEF/BBVA + puts BBVA (15/05/2026)
+
+\textbf{1. Metodología recomendada.} Como medida habitual, \textbf{VaR 99\thinspace\% a 10 días por Monte Carlo con revaluación completa}. La cartera contiene opciones, y este método recoge la convexidad, la vega y el paso del tiempo sin aproximaciones. El \textbf{VaR DGV paramétrico} queda como control diario rápido (difiere menos del 1\thinspace\%). No se recomienda el delta-normal (sobrestima un \dImprel) ni escalar el VaR diario por $\sqrt{10}$ (sobrestima un \dErrRaiz). Se complementa con \textbf{VaR estresado}, \textbf{Expected Shortfall} y \textbf{escenarios}.
+
+\textbf{2. Resultados.} Valor de la cartera: \dValor\eur. VaR MC \dVaRmc\eur\ (\dVaRmcp), VaR DGV \dVaRdgv\eur. Con $\rho=0{,}90$, VaR \bVaR\eur\ (+\bIncp). VaR estresado (COVID) \cVaR\eur. Escenario adverso: pérdida de \ePyGabs\eur.
+
+\textbf{3. Limitaciones.} Normalidad con colas finas; volatilidades y correlaciones calibradas en dos años relativamente tranquilos; dinámica de la volatilidad implícita reducida a un único factor (sin \emph{smile} ni estructura temporal); Black-Scholes con tipos y dividendos constantes; sin riesgo de liquidez ni de saltos; el VaR no informa de la severidad más allá del percentil.
+
+\textbf{4. Qué aumentaría las pérdidas.}
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item Subida de correlaciones (+\bIncp\ con $\rho=0{,}90$).
+\item Caídas de bolsa sin repunte de la volatilidad implícita (la put protege menos: \eSinVol\eur\ en el escenario).
+\item Un régimen como 2020 (VaR $\times$\cRatio).
+\item Caída de Telefónica, que no está cubierta.
+\item El paso del tiempo (theta de \dCarry\eur\ cada 10 días) y la pérdida de cobertura al acercarse el vencimiento.
+\end{itemize}
+
+\textbf{5. Decisión propuesta.} Con un límite de 250.000\eur, el VaR consume un \eConsumo\ y el VaR estresado un \eConsumoStress. Incluso el escenario adverso (\ePyGabs\eur) queda muy por debajo del límite. \textbf{Se propone mantener la cartera sin medidas correctivas} y además:
+\begin{itemize}[leftmargin=1.2em,itemsep=0pt]
+\item Fijar alertas tempranas al 50\thinspace\% y al 75\thinspace\% del límite.
+\item Informar mensualmente del VaR estresado y del ES.
+\item Valorar cubrir Telefónica (put o venta de futuros).
+\item Planificar la renovación de las puts antes de que la theta y la pérdida de delta reduzcan la protección.
+\end{itemize}
+El límite tiene margen para crecer, pero cualquier aumento de posiciones debe evaluarse con el VaR estresado, no solo con el reciente.
+\end{minipage}}\end{center}
+
+\subsection{Comprobaciones numéricas y trazabilidad}
+\begin{itemize}
+\item Excel (fórmulas vivas, una hoja por apartado) y Python (\texttt{nucleo.py}, \texttt{caso2.py}) coinciden al céntimo en las magnitudes clave, por ejemplo VaR DGV, VaR MC, primer orden, VaR estresado y escenario. La hoja verifica $F(-\text{VaR})=1{,}000\thinspace\%$.
+\item Tres vías independientes para el percentil DGV: integral exacta \dVaRdgv, Cornish-Fisher \dVaRcf\ y MC sobre la cuadrática \dVaRmcdgv. Convergencia del MC: 20.000 escenarios dan \dVaRmc\ y $10^6$ escenarios \dVaRmcbig, una diferencia dentro de $\pm1$ error estándar.
+\item Sensibilidad a convenciones: con vencimiento de 184/365 años en lugar de 0,5, o con covarianza de media cero, el VaR DGV varía menos de un 0,15\thinspace\%.
+\end{itemize}

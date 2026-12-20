@@ -1,0 +1,7 @@
+__pycache__/
+*.npz
+latex/*.aux
+latex/*.log
+latex/*.out
+latex/*.toc
+latex/*.pdf

@@ -1,0 +1,87 @@
+\section{Caso 1. VaR por simulación histórica}
+
+\subsection{Cartera, factores de riesgo e hipótesis}
+La hoja \textit{Cartera} de \texttt{VaR\_Varios-AFI.xlsx} define cuatro posiciones. El enunciado en PDF solo lista tres: la hoja añade una \textbf{posición corta en Danone por 1.000.000\eur}. Se toma la hoja Excel como fuente, porque el enunciado remite a «la cartera descrita en la hoja Cartera».
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lllr}\toprule
+Posición & Importe & Factores de riesgo & Valor hoy (EUR)\\\midrule
+Bono bullet 5 años, cupón 3\thinspace\% anual & valor 1.000.000\eur & TCC 1, 2, 3, 4 y 5 años & 1.000.000\\
+Compra de dólares & 1.078.300 USD & EURUSD & 1.000.000\\
+Acciones Apple & 1.078.300 USD & Apple, EURUSD & 1.000.000\\
+Acciones Danone (corto) & $-$1.000.000\eur & Danone & $-$1.000.000\\\bottomrule
+\end{tabular}
+\caption{Cartera del caso 1 (EURUSD hoy 1,0783 USD/EUR).}\end{table}
+
+\textbf{Número de factores de riesgo: 8.} Son los cinco tipos cupón cero de 1 a 5 años, el tipo de cambio EURUSD, la cotización de Apple en USD y la de Danone en EUR.
+
+\textbf{Valoración (revaluación completa).} El bono se valora descontando cada flujo con su tipo cupón cero, en capitalización anual:
+\[
+P(z)=\sum_{t=1}^{5}\frac{0{,}03}{(1+z_t)^t}+\frac{1}{(1+z_5)^5}=\uPbono\thinspace\%,\qquad N_{\text{bono}}=\frac{1.000.000}{P(z_0)}=\uNbono .
+\]
+Las posiciones en USD se pasan a euros dividiendo por EURUSD (USD por EUR). Apple tiene $n_A=1.078.300/171{,}40=\uNaapl$ acciones y vale $n_A\,S_A/\text{EURUSD}$. Danone tiene $\uNdan$ acciones vendidas.
+
+\textbf{Escenarios.} Se usan las 489 observaciones de la hoja \textit{Series}, que dan \textbf{488 variaciones diarias} con el mismo peso. Siguiendo la metodología del curso:
+\begin{itemize}
+\item \emph{Precios y tipo de cambio}: rendimientos logarítmicos $r_i=\ln(p_i/p_{i-1})$, aplicados como $p_s=p_0\,e^{r_i}$.
+\item \emph{Tipos de interés}: variaciones \textbf{absolutas} $z_s=z_0+(z_i-z_{i-1})$. El histórico está en porcentaje, así que se divide por 100. Se eligen absolutas porque en la ventana los tipos pasan de niveles muy bajos (0,36\thinspace\% a 1 año) a los actuales (1,34\thinspace\%). Aplicar variaciones relativas de una época de tipos casi nulos a los niveles de hoy exageraría el riesgo del bono (ver análisis de sensibilidad).
+\item Horizonte de 1 día, nivel de confianza del 95\thinspace\%. Percentil con \texttt{PERCENTIL.EXC}, como en las hojas del curso: posición $h=(n+1)(1-\alpha)=24{,}45$.
+\end{itemize}
+
+\subsection{Resultados}
+\begin{table}[H]\centering\small
+\begin{tabular}{llr}\toprule
+Nº & Concepto & Resultado\\\midrule
+1 & Nº de factores de riesgo & 8\\
+2 & VaR total 95\thinspace\% (1 día) & \uVaR\eur\\
+3 & VaR por tipo de cambio 95\thinspace\% (factor EURUSD) & \uVaRfx\eur\\
+4 & EaR total 95\thinspace\% & \uEaR\eur\\
+5 & Ratio EaR/VaR & \uRatio\\
+6 & Expected Shortfall 95\thinspace\% & \uES\eur\\
+7--8 & Activo de mayor riesgo: \textbf{Apple}. Aportación al VaR total & \uCaapl\eur\ (\uPCaapl)\\
+9--10 & Activo de menor riesgo: \textbf{Bono}. Aportación al VaR total & \uCbono\eur\ (\uPCbono)\\\bottomrule
+\end{tabular}
+\caption{Plantilla \textit{Resultados} cumplimentada (horizonte 1 día, NC 95\thinspace\%).}\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{c1_distribucion.pdf}
+\caption{Distribución histórica de P\&G a 1 día con VaR, ES y EaR.}\end{figure}
+
+\textbf{Definiciones utilizadas.}
+\begin{itemize}
+\item \textbf{VaR} $=-\text{Percentil}_{5\%}(\text{P\&G})$.
+\item \textbf{ES}: media de las pérdidas peores que el VaR (24 escenarios). Es un \uESratio\ veces el VaR.
+\item \textbf{EaR}: percentil 95\thinspace\% de la P\&G, es decir, el beneficio que solo se supera el 5\thinspace\% de los días (definición del curso).
+\item \textbf{VaR por tipo de cambio}: VaR del factor EURUSD, moviendo solo ese factor sobre \emph{toda} la exposición en dólares (2.156.600 USD: dólares más Apple). Si se tomara solo la posición en dólares, el VaR sería \uVaRfxcash\eur.
+\end{itemize}
+
+\textbf{Aportación al VaR (Component VaR).} Se usa la definición del curso, $\text{CVaR}_k=V_k\,\partial\text{VaR}/\partial V_k$, que es aditiva. En simulación histórica el VaR es la P\&G interpolada entre los escenarios 24.º y 25.º peores (escenarios \uEsc). Como el VaR es lineal en el tamaño de cada posición, la aportación de cada activo es exactamente \emph{su} P\&G en esos mismos escenarios. Las aportaciones suman el VaR total al céntimo.
+
+\begin{table}[H]\centering\small
+\begin{tabular}{lrrrr}\toprule
+Activo & VaR individual & Component VaR & \% del VaR & Component VaR suavizado$^{*}$\\\midrule
+Bono & \uSAbono & \uCbono & \uPCbono & \uCSbono\\
+Dólares & \uSAusd & \uCusd & \uPCusd & \uCSusd\\
+Apple & \uSAaapl & \uCaapl & \uPCaapl & \uCSaapl\\
+Danone (corto) & \uSAdan & \uCdan & \uPCdan & \uCSdan\\\midrule
+Suma & \uSumSA & \uVaR & 100\thinspace\% & \\\bottomrule
+\end{tabular}
+\caption{Riesgo por activo (EUR). $^{*}$Media de los cinco escenarios alrededor del percentil (control de robustez).}\end{table}
+
+\begin{figure}[H]\centering\includegraphics[width=0.92\textwidth]{c1_aportaciones.pdf}
+\caption{VaR individual frente a la aportación al VaR total.}\end{figure}
+
+\subsection{Interpretación}
+\begin{itemize}
+\item \textbf{Diversificación.} La suma de los VaR individuales (\uSumSA\eur) es casi el doble del VaR conjunto: el beneficio de diversificación es de \uDiv\eur\ (\uDivpct). La posición corta en Danone cubre en parte el riesgo de renta variable de Apple, y el bono apenas consume VaR.
+\item \textbf{Mayor y menor riesgo.} Por riesgo propio (VaR individual), el activo más arriesgado es \textbf{Apple}: suma la volatilidad de la acción y la del dólar. El menos arriesgado es el \textbf{bono}: duración modificada de 4,6 años y tipos poco volátiles. Su VaR incremental es incluso negativo, porque quitarlo aumentaría el VaR, así que actúa como diversificador.
+\item \textbf{Riesgo propio y aportación no coinciden.} Danone corto tiene menos VaR individual que Apple, pero aporta algo más al VaR conjunto (\uPCdan). En los dos escenarios que fijan el percentil, Danone \emph{sube} (la venta corta pierde) a la vez que Apple cae: la cobertura entre ambas posiciones falla justo en la cola. Por eso se informa siempre de las dos métricas. La aportación depende de pocos escenarios; la columna suavizada confirma el orden.
+\item \textbf{Asimetría.} El ratio EaR/VaR $=\uRatio>1$ indica que la cola de beneficios de la ventana es algo más ancha que la de pérdidas. El ES/VaR de \uESratio\ indica colas más gruesas que la normal (con normalidad sería 1,25).
+\item \textbf{Riesgo de tipo de cambio.} Es material: \uVaRfx\eur, el 58\thinspace\% del VaR total. La exposición neta larga en USD (dos millones de euros equivalentes) no está cubierta.
+\end{itemize}
+
+\subsection{Comprobaciones y sensibilidad}
+\begin{itemize}
+\item El Excel (hoja \textit{Calculo}, con fórmulas vivas) y el script \texttt{caso1.py} dan resultados idénticos al céntimo. El control «VaR reconstruido = suma de aportaciones» se cumple.
+\item Con variaciones relativas (logarítmicas) en los tipos, el VaR del bono subiría de \uSAbono\ a \uVaRbonolog\eur, pero el VaR total apenas cambia (\uVaRtotlog\eur). La conclusión no depende de esta elección.
+\item \textbf{Limitaciones.} Una sola ventana de 488 días con el mismo peso; la estimación del percentil 5\thinspace\% se apoya en unas 24 observaciones (error muestral); los escenarios se limitan a lo ocurrido en la ventana; el VaR a 1 día no recoge la liquidez ni los saltos.
+\end{itemize}

@@ -1,0 +1,35 @@
+\input{preambulo}
+\title{\color{azul}\textbf{MEFC 2026 · Ejercicio de Riesgo de Mercado}\\\large Memoria conjunta: Casos 1 y 2}
+\author{}\date{Diciembre 2026}
+\begin{document}\maketitle
+\begin{abstract}\noindent
+Se miden los riesgos de mercado de dos carteras con las tres familias de métodos del curso.
+
+\textbf{Caso 1}: VaR por \emph{simulación histórica} con revaluación completa para una cartera de bono, dólares, Apple y Danone corto. El VaR 95\thinspace\% a 1 día es de \uVaR\eur, con ES de \uES\eur; Apple es el activo de mayor riesgo y el bono el de menor.
+
+\textbf{Caso 2}: VaR 99\thinspace\% a 10 días de una cartera de acciones con puts, por el método \emph{paramétrico delta-gamma-vega} (\dVaRdgv\eur) y por \emph{Monte Carlo} con revaluación completa (\dVaRmc\eur). Incluye sensibilidad a la correlación (+\bIncp), VaR estresado en la ventana COVID (\cVaR\eur), escenario adverso (pérdida de \ePyGabs\eur, \eVeces\ veces el VaR) y nota al Comité. Todos los números se reproducen con fórmulas en Excel y con Python.
+\end{abstract}
+\tableofcontents\newpage
+\section*{Estructura de la entrega}\addcontentsline{toc}{section}{Estructura de la entrega}
+\begin{itemize}
+\item \texttt{caso1/}: \texttt{Caso1\_VaR\_Simulacion\_Historica.xlsx} (plantilla \textit{Resultados} cumplimentada y hoja \textit{Calculo}), \texttt{caso1.py}, \texttt{Memoria\_Caso1.pdf}.
+\item \texttt{caso2/}: \texttt{Caso2\_VaR\_Parametrico\_MonteCarlo.xlsx} (\textit{PlantillaResultados} cumplimentada y una hoja por apartado: \textit{a\_Medicion}, \textit{b\_Correlacion}, \textit{c\_Estres}, \textit{d\_Escenario}, \textit{e\_Nota\_comite}), \texttt{nucleo.py}, \texttt{caso2.py}, \texttt{Memoria\_Caso2.pdf}.
+\item Las hojas de cálculo usan fórmulas vivas sobre los datos originales. Los únicos valores pegados son las normales independientes del Monte Carlo (semilla fija) y la tabla de 4.443 ventanas móviles del apartado c, que también calcula el script.
+\end{itemize}
+\input{cuerpo_caso1}
+\newpage
+\input{cuerpo_caso2}
+\newpage
+\section{Conclusiones comunes}
+\begin{itemize}
+\item \textbf{Tres métodos, un mismo objetivo.}
+  \begin{itemize}
+  \item La \emph{simulación histórica} (caso 1) no supone ninguna distribución y recoge colas y correlaciones reales, pero depende de una sola ventana y de pocos escenarios en la cola.
+  \item El \emph{paramétrico} (caso 2) es rápido y explicable, pero exige normalidad y, con opciones, un tratamiento correcto de la no linealidad: el percentil DGV exacto, no la fórmula delta-normal.
+  \item El \emph{Monte Carlo con revaluación completa} combina un modelo de factores con la valoración exacta: es la referencia para carteras con opciones.
+  \end{itemize}
+\item \textbf{La no linealidad importa.} En el caso 2, ignorar la gamma (primer orden) o escalar por $\sqrt{t}$ sobrestima el VaR en un 10--18\thinspace\%. Con opciones vendidas el error se invertiría y subestimaría el riesgo.
+\item \textbf{Diversificación y coberturas.} En el caso 1 la diversificación reduce el riesgo a la mitad (de \uSumSA\ a \uVaR\eur). En el caso 2 la put reduce a la mitad el VaR de las acciones (de \bAccBase\ a \dVaRdgv\eur), pero añade riesgos de vega, theta y correlación que hay que vigilar.
+\item \textbf{El VaR no basta.} En ambos casos el ES, el VaR estresado y los escenarios muestran pérdidas por encima del VaR. Un sistema de límites debe usarlos juntos.
+\end{itemize}
+\end{document}
