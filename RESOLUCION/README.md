@@ -10,6 +10,12 @@
 | `caso2/Memoria_Caso2.pdf` | Memoria del caso 2: paramétrico DGV, Monte Carlo, correlación, estrés, escenario y nota al comité |
 | `caso2/Caso2_VaR_Parametrico_MonteCarlo.xlsx` | `PlantillaResultados` cumplimentada + **una hoja por apartado**: `a_Medicion`, `b_Correlacion`, `c_Estres`, `d_Escenario`, `e_Nota_comite` |
 
+| `comparacion/Comparacion_con_Alvaro.pdf` | Comparación paso a paso con la resolución de Álvaro Chacarra (tablas de idéntico / equivalente / distinto) |
+
+## Comparación con la resolución de Álvaro
+
+Ambas resoluciones son correctas. De las 20 celdas de las plantillas, 18 son idénticas al céntimo. Las otras 2 son el VaR Monte Carlo, que difiere por ruido de simulación: 20.000 escenarios en mi Excel frente a 2.000.000 en Python en la suya. De 74 puntos comparados, en 55 llegamos al mismo resultado (45 idénticos y 10 equivalentes). Hay 10 distintos pero válidos (6 de cálculo y 4 de formato), 4 que solo hace Álvaro y 5 que solo hago yo. Para regenerarla: `python comparacion/comparacion.py <ruta al clon de Álvaro>` y después `pdflatex` dos veces en `comparacion/`.
+
 ## Resultados principales
 
 **Caso 1** (simulación histórica, 1 día, 95%): 8 factores · VaR 29.910 € · VaR tipo de cambio 17.507 € · EaR 32.051 € · EaR/VaR 1,072 · ES 38.219 € · mayor riesgo Apple (aporta 12.834 €) · menor riesgo Bono (aporta 638 €).

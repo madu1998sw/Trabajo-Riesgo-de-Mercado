@@ -1,0 +1,101 @@
+\subsection*{Caso 1 · Hipótesis y construcción de escenarios}\addcontentsline{toc}{subsection}{Caso 1 · Hipótesis y construcción de escenarios}
+\begin{tablacomp}
+Posición en Danone & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Corto de $-$1.000.000\,€ (\ensuremath{-}16.722,41 acciones)} & \estIg & La hoja \emph{Cartera} la incluye aunque el PDF no la cite. R.~Knop confirmó a Álvaro que el corto entra. \\
+Bono: valor y nominal & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 1.000.000\,€ de mercado $\Rightarrow$ nominal 992.736,07\,€ (precio 100,7317\,\%)} & \estIg & Ambos descuentan los cupones del 3\,\% con la curva cero (capitalización anual) y despejan el nominal. Knop confirmó que el millón es valor de mercado. \\
+Número de escenarios & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 489 observaciones $\Rightarrow$ 488 variaciones diarias} & \estIg & Misma muestra (filas 5--493 de \emph{Series}). \\
+Tipos de interés & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Variación absoluta de los 5 TCC} & \estIg & Con tipos cerca de cero, el cambio relativo multiplica los shocks. Ambos lo descartan. \\
+Acciones y EURUSD & $p_s=p_0\,e^{r}$ con $r=\ln(P_t/P_{t-1})$ & $p_s=p_0\,P_t/P_{t-1}$ & \estEq & Es la misma operación: $e^{\ln(P_t/P_{t-1})}=P_t/P_{t-1}$. Los 488 escenarios coinciden al céntimo. \\
+Valoración & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Revaluación completa de los 4 activos en euros} & \estIg &  \\
+Percentil & \texttt{PERCENTILE.EXC}, posición $(n+1)\cdot 5\,\%=24{,}45$ & \texttt{numpy} método \emph{weibull} & \estEq & Son la misma fórmula: interpolan entre la pérdida 24 y la 25 con peso 0,45. \\
+Días que fijan el VaR & Escenarios 229 y 183 & Filas 233--234 y 187--188 de \emph{Series} & \estEq & Son los mismos dos días; solo cambia la numeración (escenario frente a fila de la hoja). \\
+\end{tablacomp}
+\subsection*{Caso 1 · Respuestas de la plantilla y análisis}\addcontentsline{toc}{subsection}{Caso 1 · Respuestas de la plantilla y análisis}
+\begin{tablacomp}
+1) Factores de riesgo & 8 & 8 & \estIg & 5 tipos cero, EURUSD, Apple y Danone. \\
+2) VaR total 95\,\% & 29.909,72 & 29.909,72 & \estIg &  \\
+3) VaR por tipo de cambio & 17.506,62 & 17.506,62 & \estIg & Ambos mueven solo el EURUSD sobre toda la exposición en dólares (efectivo y Apple). \\
+4) EaR 95\,\% & 32.051,11 & 32.051,11 & \estIg & Percentil 95\,\% del resultado. \\
+5) Ratio EaR/VaR & 1,0716 & 1,0716 & \estIg &  \\
+6) Expected Shortfall & 38.219,41 & 38.219,41 & \estIg & Media de las 24 pérdidas que superan el VaR. \\
+7--8) Mayor riesgo y su aportación & Apple · 12.833,96 & Apple · 12.833,96 & \estIg & Ambos ordenan por VaR individual. La aportación es el resultado del activo en los dos días de corte (Component VaR) y suma el VaR. \\
+9--10) Menor riesgo y su aportación & Bono · 637,78 & Bono · 637,78 & \estIg &  \\
+VaR individuales (Bono, USD, Apple, Danone) & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 4.583,91 / 8.753,31 / 26.804,08 / 15.521,06} & \estIg &  \\
+VaR incrementales & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering \ensuremath{-}181,22 / 680,93 / 12.409,95 / 4.409,83} & \estIg & Ambos concluyen que vender el bono subiría el VaR (incremental negativo). \\
+Cartera sin Danone & Solo a través del incremental (4.409,83) & Tabla propia: VaR 25.499,89, EaR 27.639,11, ES 36.582,23 & \estAl & Álvaro explica además por qué Danone aporta 14.431,40 pero retirarlo solo baja el VaR 4.409,83: al cerrarlo cambian los días de corte. \\
+Sensibilidad a tipos relativos & Recalcula el VaR: 30.144,93 (bono 11.508,31) & Compara la mayor subida a 1 año: 27,41\,pb (absoluto) frente a 169,25\,pb (relativo) & \estDi & Dos formas de justificar la misma elección; ninguna cambia las respuestas. \\
+Beneficio de diversificación & 25.752,64 ($\sum$ individuales $-$ VaR) & --- & \estMi &  \\
+\end{tablacomp}
+\subsection*{Caso 2 · Hipótesis comunes y valoración}\addcontentsline{toc}{subsection}{Caso 2 · Hipótesis comunes y valoración}
+\begin{tablacomp}
+Ventana de calibración & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 24/05/2024--15/05/2026, 503 variaciones} & \estIg &  \\
+Factores de riesgo & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Rendimiento simple de BBVA y TEF; cambio absoluto de la volatilidad} & \estIg &  \\
+Covarianza & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Muestral con media ($n-1$)} & \estIg & Yo añado como sensibilidad la versión con media cero: DGV de 42.173 (+0,1\,\%). \\
+Escalado a 10 días & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering $\Sigma_{10}=10\,\Sigma_1$} & \estIg & A.~Cortés lo confirmó a Álvaro. \\
+Correlaciones & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 0,158 / $-$0,426 / $-$0,176} & \estIg & BBVA--TEF, BBVA--vol y TEF--vol. \\
+Put (Black-Scholes) & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 1,540640\,€; $d_1=0,17915$} & \estIg &  \\
+Griegas & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering $\Delta=\ensuremath{-}0,42891$, $\Gamma=0,09248$, vega 5,2398} & \estIg & Álvaro las contrasta además con diferencias finitas. \\
+Valor de la cartera & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 809.669,21\,€} & \estIg &  \\
+Plazo de la put & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering $T_0=0{,}5$; $T_1=T_0-10/365$} & \estIg & Diez días naturales, como pide el enunciado. \\
+\end{tablacomp}
+\subsection*{Caso 2 · Apartado a) Medición del VaR}\addcontentsline{toc}{subsection}{Caso 2 · Apartado a) Medición del VaR}
+\begin{tablacomp}
+Efecto del tiempo en el DGV & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Exacto: $n\,[P(T_1)-P(T_0)]=\ensuremath{-}1.152,14$} & \estIg & Ninguno usa la theta lineal ($\ensuremath{-}1.132,21$, que yo dejo como referencia). \\
+Coeficiente de gamma & 988.419,78 (escribo $\tfrac12\gamma x^2$) & 494.209,89 (incluye el $\tfrac12$) & \estEq & Es la misma convexidad con otra notación. \\
+Percentil DGV & Integración condicional en $r_{BBVA}$ y bisección (Gauss-Legendre en Python; rejilla de 721 puntos en Excel) & Integración condicional en $r_{BBVA}$ (\texttt{scipy quad} + \texttt{brentq}) & \estEq & Mismo método exacto, con distinta implementación numérica. Coinciden al céntimo. \\
+VaR DGV & 42.125,42 (5,20\,\%) & 42.125,42 & \estIg &  \\
+VaR de primer orden & 49.560,99 & 49.560,99 & \estIg & Delta y vega, sin gamma. \\
+Impacto del primer orden & 7.435,57 (0,92\,\%) & 7.435,57 & \estIg & Primer orden menos DGV. Cortés confirmó esta definición. \\
+Tamaño de la simulación & 20.000 escenarios vivos en Excel (semilla 20260515) y 1.000.000 en Python & 2.000.000 en Python (semilla 42); Excel revalúa los 2 sorteos de corte & \estDi & Yo priorizo que el Excel recalcule todo; Álvaro, la precisión. \\
+VaR Monte Carlo (plantilla) & 41.805,98 & 41.972,52 & \estDi & Ruido de simulación. El valor sin ruido (integración con revaluación completa, de Álvaro) es 41.979,82: mi cifra queda 174\,€ por debajo (0,65 errores estándar; EE de 266). Ambas son correctas; la suya es más precisa. \\
+Revaluación Monte Carlo & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering $S=S_0(1+x)$, $\sigma=\sigma_0+\Delta\sigma$, put con $T_1$ y el strike original} & \estIg &  \\
+Volatilidades no positivas & Suelo del 1\,\% & Sustituir por 0,01\,\% (y spots $\le 0$ por 0) & \estDi & Dos criterios coherentes. Ninguno se activa (0 casos), así que no cambia nada. \\
+Cornish-Fisher (control) & 42.034,45 (asimetría y curtosis) & 41.978,78 (solo asimetría) & \estDi & Misma asimetría (0,3999). Yo añado el término de curtosis. Es solo un control del DGV. \\
+MC sobre el polinomio DGV & 42.056,46 (1\,M) & 42.104,58 (2\,M) & \estEq & Ruido de simulación; ambos validan el percentil DGV. \\
+VaR sin ruido por integración & --- & 41.979,82 & \estAl & Separa el error de la aproximación DGV del error de muestreo. \\
+Raíz del tiempo & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering DGV 1 día 14.640,98 $\times\sqrt{10}$ = 46.298,86} & \estIg & Ambos concluyen que no es apropiado con opciones (sobrestima un 9,9\,\%). \\
+Exposiciones & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Delta neta de 17.133 acciones de BBVA; vega 1.571,93\,€/pp} & \estIg &  \\
+VaR solo acciones (efecto de la put) & 84.554,27 (delta-normal) & 84.427,88 (MC 2\,M) & \estEq & La cartera sin put es lineal, así que el delta-normal es exacto; la diferencia es ruido. \\
+VaR aislado por factor & BBVA 35.635; TEF 21.958; vol 12.889 & --- & \estMi &  \\
+\end{tablacomp}
+\subsection*{Caso 2 · Apartado b) Correlación 0,90}\addcontentsline{toc}{subsection}{Caso 2 · Apartado b) Correlación 0,90}
+\begin{tablacomp}
+Validez de la matriz & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Válida sin ajuste; autovalor mínimo 0,0628} & \estIg &  \\
+Rango admisible de $\rho$ & Menores principales, $\det=0,1126$, $\rho\in[\ensuremath{-}0,815;\,0,966]$ & --- & \estMi &  \\
+VaR Monte Carlo $\rho=0{,}90$ & 52.787,94 (+26,3\,\%) & 53.136,58 (+26,6\,\%) & \estDi & Ruido de simulación. Valor sin ruido: 53.175,42; mi cifra queda 387\,€ por debajo. Las conclusiones coinciden. \\
+VaR DGV con $\rho=0{,}90$ & 53.493,00 & --- & \estMi &  \\
+\end{tablacomp}
+\subsection*{Caso 2 · Apartado c) VaR estresado}\addcontentsline{toc}{subsection}{Caso 2 · Apartado c) VaR estresado}
+\begin{tablacomp}
+Criterio & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Máximo VaR DGV de la cartera actual en ventanas de 252 sesiones} & \estIg &  \\
+Ventanas evaluadas & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 4.443 desde 2008} & \estIg &  \\
+Ventana elegida & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering 18/02/2020--10/02/2021} & \estIg & Álvaro añade que la segunda ventana solo difiere en 0,69\,€. \\
+VaR estresado & 81.239,49 (10,03\,\%) & 81.239,49 & \estIg &  \\
+Frente al reciente & $\times$1,93 & +92,85\,\% & \estIg & Es la misma cifra. \\
+Cartera solo de acciones & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Ventana 21/02/2020--15/02/2021, VaR 194.251,61; la ventana con put queda 3.ª} & \estIg &  \\
+Dato atípico del 09/09/2022 & No detectado & Vol de BBVA 10,464\,\% entre 34,99\,\% y 33,42\,\%. Lo conserva y prueba a imputarlo & \estAl & Imputarlo no cambia la ventana ni el VaR, y queda fuera de la ventana reciente. No afecta a mis resultados, pero es un control que yo no hice. \\
+Monte Carlo con covarianza de estrés & 85.311,57 (1\,M) & 85.335,12 (2\,M) & \estEq & Ruido de simulación. \\
+\end{tablacomp}
+\subsection*{Caso 2 · Apartado d) Escenario adverso}\addcontentsline{toc}{subsection}{Caso 2 · Apartado d) Escenario adverso}
+\begin{tablacomp}
+Resultado de la cartera & \ensuremath{-}54.914,24 & \ensuremath{-}54.914,24 & \estIg & Revaluación completa con $T_1$ y vol +10\,pp. \\
+Desglose BBVA / TEF / puts & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering \ensuremath{-}101.925,00 / \ensuremath{-}23.664,00 / +70.674,76} & \estIg &  \\
+Sin subida de volatilidad & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering \ensuremath{-}65.495,57} & \estIg &  \\
+Volatilidad $-$10\,pp & --- & \ensuremath{-}73.830,53 & \estAl &  \\
+Comparación con el VaR & 1,30 veces el VaR DGV & Supera el VaR MC en 12.941,72\,€ & \estEq & La misma idea, medida frente a distinto VaR. \\
+Aproximaciones y probabilidad & DGV \ensuremath{-}51.292,69; primer orden \ensuremath{-}67.305,09; Mahalanobis 4,09 & --- & \estMi &  \\
+\end{tablacomp}
+\subsection*{Caso 2 · Apartado e) Nota al comité}\addcontentsline{toc}{subsection}{Caso 2 · Apartado e) Nota al comité}
+\begin{tablacomp}
+Metodología habitual & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Monte Carlo con revaluación completa; DGV como control} & \estIg &  \\
+Consumo del límite de 250.000\,€ & 16,72\,\% & 16,79\,\% & \estEq & Difiere solo por la cifra Monte Carlo. \\
+Decisión & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Mantener la cartera} & \estIg &  \\
+Riesgos que vigilar & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Correlación, régimen de estrés, Telefónica sin cubrir, vencimiento de las puts} & \estIg &  \\
+Extensión & \multicolumn{2}{p{\dimexpr\cMio+\cAlv+2\tabcolsep\relax}}{\centering Una página como máximo} & \estIg &  \\
+\end{tablacomp}
+\subsection*{Formato de la entrega}\addcontentsline{toc}{subsection}{Formato de la entrega}
+\begin{tablacomp}
+Plantillas Excel & Formato original intacto; solo relleno las celdas & Cambia rótulos y añade filas (2b, 2d, 2e, controles) & \estDi & Las 20 celdas pedidas están en el mismo sitio en ambas. \\
+Hojas de cálculo & Una hoja por apartado (como pediste) & Una hoja por tipo de cálculo (7 y 12 hojas) & \estDi &  \\
+Monte Carlo en Excel & 20.000 escenarios con fórmulas vivas & Sorteos de corte importados de Python & \estDi &  \\
+Memoria & \LaTeX: tres PDF (4, 7 y 12 páginas) & ReportLab: un PDF de 5 páginas & \estDi &  \\
+\end{tablacomp}

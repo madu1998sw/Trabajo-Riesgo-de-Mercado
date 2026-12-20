@@ -1,0 +1,136 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,textcomp}
+\usepackage[spanish,es-minimal,es-tabla]{babel}
+\usepackage{amsmath,amssymb,booktabs,longtable,array,xcolor,enumitem,tcolorbox}
+\usepackage[a4paper,margin=1.7cm,top=1.6cm,bottom=1.8cm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{titlesec}
+\definecolor{azul}{HTML}{1F3864}
+\definecolor{tinta}{HTML}{191919}\definecolor{gris}{HTML}{666666}
+\definecolor{cIg}{HTML}{008a17}\definecolor{cEq}{HTML}{00b894}\definecolor{cDi}{HTML}{f47230}
+\definecolor{cAl}{HTML}{f2a600}\definecolor{cMi}{HTML}{257de0}
+\titleformat{\section}{\Large\bfseries\color{azul}}{\thesection.}{0.5em}{}
+\titleformat*{\subsection}{\large\bfseries\color{azul}}
+\setlength{\parskip}{0.4em}\setlength{\parindent}{0pt}
+\setlist{itemsep=0.1em,topsep=0.2em}
+\input{conteo.tex}
+
+% Etiquetas de estado: fondo suave del color y texto oscuro
+\newcommand{\etq}[2]{{\setlength{\fboxsep}{1.5pt}\colorbox{#1!22}{\scriptsize\strut\textcolor{tinta}{#2}}}}
+\newcommand{\est}[1]{\csname est#1\endcsname}
+\newcommand{\estIg}{\etq{cIg}{Idéntico}}
+\newcommand{\estEq}{\etq{cEq}{Equivalente}}
+\newcommand{\estDi}{\etq{cDi}{Distinto, válido}}
+\newcommand{\estAl}{\etq{cAl}{Solo Álvaro}}
+\newcommand{\estMi}{\etq{cMi}{Solo mío}}
+
+% Tabla paso a paso
+\newlength{\cPaso}\setlength{\cPaso}{2.4cm}
+\newlength{\cMio}\setlength{\cMio}{3.25cm}
+\newlength{\cAlv}\setlength{\cAlv}{3.25cm}
+\newlength{\cEst}\setlength{\cEst}{2.05cm}
+\newlength{\cPor}\setlength{\cPor}{\dimexpr\textwidth-\cPaso-\cMio-\cAlv-\cEst-10\tabcolsep-2pt\relax}
+\newenvironment{tablacomp}{%
+  \footnotesize\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.25}%
+  \begin{longtable}{>{\raggedright\arraybackslash\bfseries}p{\cPaso}>{\raggedright\arraybackslash}p{\cMio}>{\raggedright\arraybackslash}p{\cAlv}>{\centering\arraybackslash}p{\cEst}>{\raggedright\arraybackslash\leavevmode\color{gris}}p{\cPor}}
+  \toprule \normalfont Paso & Mi resolución & Álvaro & Estado & Por qué difiere o qué hace \\\midrule\endhead
+  \bottomrule\endfoot}{\end{longtable}\vspace{-1em}}
+
+\begin{document}
+
+{\color{azul}\LARGE\bfseries Mi resolución frente a la de Álvaro}\\[0.3em]
+{\large MEFC 2026 · Riesgo de mercado · Casos 1 y 2}\\[0.2em]
+{\color{gris}Comparación apartado a apartado y paso a paso · Diciembre de 2026}
+
+\vspace{0.6em}
+\begin{tcolorbox}[colback=cIg!6,colframe=cIg!60!black,boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt]
+\textbf{Veredicto: las dos resoluciones son correctas y no hay ningún error en ninguna de ellas.}
+\begin{itemize}[leftmargin=1.2em]
+\item De las \textbf{20 celdas} de las plantillas, \textbf{\nCeldasIg\ son idénticas} al céntimo. Las 2 restantes son el VaR Monte Carlo (en euros y en \%): \mcMio\,€ en la mía frente a \mcAlv\,€ en la suya. La diferencia es ruido de simulación, no un error (véase la sección~\ref{sec:mc}).
+\item He comparado \textbf{\nTotal\ puntos}. \nComunes\ los hacemos los dos y en \textbf{\nIgEq\ llegamos al mismo resultado} (\nIg\ idénticos y \nEq\ equivalentes, es decir, el mismo resultado con distinta notación o implementación). Los otros \nDi\ son distintos pero válidos: 6 de cálculo y 4 de formato. Además, \nAl\ puntos solo los hace Álvaro y \nMi\ solo yo.
+\item El repositorio de Álvaro recoge cinco aclaraciones del profesorado (Knop y Cortés). \textbf{Mis decisiones coinciden con las cinco}, aunque yo las tomé sin conocerlas.
+\end{itemize}
+\end{tcolorbox}
+
+\tableofcontents
+
+\section{Cómo leer este documento}
+Cada fila es un paso del cálculo o una respuesta. Compara lo que hago yo con lo que hace Álvaro y lo clasifica así:
+
+\begin{tabular}{@{}ll@{}}
+\estIg & Mismo método y mismo número al céntimo. \\
+\estEq & Mismo resultado, con otra notación o implementación (p.\,ej., $e^{\ln x}=x$). \\
+\estDi & Resultado o criterio distinto, pero los dos son correctos. Se explica por qué. \\
+\estAl & Solo lo hace Álvaro: es un análisis o control adicional suyo. \\
+\estMi & Solo lo hago yo: es un análisis o control adicional mío. \\
+\end{tabular}
+
+Fuentes: mi carpeta \texttt{RESOLUCION} y, de Álvaro, la edición \texttt{v1-07} de \texttt{AlvaroChacarra/ejercicio-riesgo-de-mercado} (Excel, memoria y ficheros \texttt{recalculo.json}, \texttt{contraste.json} y \texttt{auditoria.json}). Todas las cifras de las tablas se leen de esos ficheros con \texttt{comparacion.py}, que además comprueba al céntimo cada fila marcada como idéntica.
+
+\section{Resumen del recuento}
+\begin{center}\small\input{tabla_resumen.tex}\end{center}
+
+\section{Las 20 celdas de las plantillas}
+\begin{center}\small\input{tabla_plantillas.tex}\end{center}
+
+\section{Aclaraciones del profesorado}
+Álvaro consultó cinco dudas y las registró en su \texttt{BITACORA.md} (respuestas del 14/12/2026). Así encajan con lo que hice yo:
+
+\begin{center}\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}p{2.6cm}p{6.3cm}p{6.2cm}c@{}}\toprule
+Duda & Respuesta del profesorado & Mi decisión & ¿Coincide? \\\midrule
+Caso 1 · Danone & R.~Knop: el corto entra. & Lo incluyo ($-$1.000.000\,€). & \estIg \\
+Caso 1 · Bono & Knop: 1.000.000\,€ es valor de mercado; VaR a un día. & Despejo el nominal (992.736,07\,€); 1 día. & \estIg \\
+Caso 2 · Horizonte & A.~Cortés: 10 sesiones; se admite escalar la covarianza diaria si se justifica. & $\Sigma_{10}=10\,\Sigma_1$, con la hipótesis de independencia entre días. & \estIg \\
+Caso 2a · Impacto & Cortés: la diferencia entre ambos VaR. & Primer orden menos DGV (+7.435,57\,€). & \estIg \\
+Caso 2c · Dato de vol & Cortés: usar los datos tal como se dieron. & Uso la serie original (no detecté el dato). & \estIg \\
+\bottomrule\end{tabular}\end{center}
+
+\section{Comparación paso a paso}
+\input{tablas_comparacion.tex}
+
+\section{Por qué difiere el VaR Monte Carlo}\label{sec:mc}
+Es la única diferencia que llega a la plantilla. Ambos simulamos el mismo modelo: rendimientos normales con media cero, $\Sigma_{10}$ y revaluación completa de la put con $T_1$. Lo que cambia es el número de escenarios y la semilla:
+\begin{itemize}[leftmargin=1.2em]
+\item \textbf{Yo}: 20.000 escenarios \emph{dentro del Excel}, con fórmulas vivas, para que la hoja recalcule todo sin depender de Python. Su error estándar es de unos \mcSE\,€.
+\item \textbf{Álvaro}: 2.000.000 de escenarios en Python. El Excel solo revalúa los dos sorteos que fijan el percentil.
+\item \textbf{Valor sin ruido}: Álvaro también calcula el VaR con revaluación completa por integración numérica, que no depende de semillas: \mcExacto\,€. Su cifra queda a 7\,€ de ese valor y la mía, a 174\,€ (0,65 errores estándar). Las dos son estadísticamente compatibles con él.
+\end{itemize}
+En el apartado b pasa lo mismo: 52.787,94\,€ en la mía, 53.136,58\,€ en la suya y 53.175,42\,€ sin ruido. La conclusión no cambia: el VaR sube algo más de un 26\,\%.
+
+\section{Veredicto por apartado}
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lccp{9.4cm}@{}}\toprule
+Apartado & Mía & Álvaro & Comentario \\\midrule
+Caso 1 (10 preguntas) & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Las 10 respuestas son idénticas al céntimo. \\
+2a · DGV e impacto & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Idénticos al céntimo; mismo método del percentil. \\
+2a · Monte Carlo & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Solo difiere por el ruido de simulación; la suya es más precisa. \\
+2b · Correlación 0,90 & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Misma matriz y validez; el VaR difiere solo por ruido. \\
+2c · Estrés & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Mismo criterio, misma ventana y mismo VaR. \\
+2d · Escenario & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Idéntico al céntimo, también por posición. \\
+2e · Nota al comité & \textbf{\color{cIg}Correcto} & \textbf{\color{cIg}Correcto} & Misma metodología recomendada y misma decisión. \\
+\bottomrule\end{tabular}\end{center}
+
+\section{Qué aporta cada uno}
+\textbf{Lo que Álvaro hace y yo no} (podría añadirlo a mi entrega):
+\begin{enumerate}[leftmargin=1.4em]
+\item Un Monte Carlo de 2 millones de escenarios y un VaR sin ruido por integración. Es la mejora más útil: daría una cifra Monte Carlo prácticamente exacta en la plantilla.
+\item La detección del dato atípico de volatilidad del 09/09/2022, con una prueba de imputación. No cambia ningún resultado.
+\item Una tabla completa de la cartera sin Danone y la explicación de por qué su aportación (14.431,40\,€) supera su incremental (4.409,83\,€).
+\item El escenario adverso con la volatilidad bajando 10\,pp ($-$73.830,53\,€).
+\end{enumerate}
+
+\textbf{Lo que hago yo y Álvaro no}:
+\begin{enumerate}[leftmargin=1.4em]
+\item El Monte Carlo completo dentro del Excel, con fórmulas vivas, y una hoja por apartado, como pediste.
+\item El rango admisible de la correlación ($[-0{,}815;\,0{,}966]$) y el VaR DGV con $\rho=0{,}90$.
+\item El VaR aislado de cada factor y el beneficio de diversificación del caso 1.
+\item Las aproximaciones DGV y de primer orden del escenario adverso y su distancia de Mahalanobis (4,09).
+\item Cornish-Fisher con el término de curtosis, además del de asimetría.
+\end{enumerate}
+
+\textbf{Diferencias de forma}: Álvaro cambia los rótulos de las plantillas y les añade filas; yo las dejo como las dio el profesor. Su memoria es un único PDF de 5 páginas (ReportLab); la mía son tres PDF en \LaTeX.
+
+\end{document}

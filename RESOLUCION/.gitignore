@@ -5,3 +5,7 @@ latex/*.log
 latex/*.out
 latex/*.toc
 latex/*.pdf
+comparacion/*.aux
+comparacion/*.log
+comparacion/*.out
+comparacion/*.toc
